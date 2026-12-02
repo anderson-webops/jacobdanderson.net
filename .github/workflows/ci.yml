@@ -110,6 +110,7 @@ jobs:
           standalone=$(mktemp -d)
           trap 'rm -rf -- "$standalone"' EXIT
           cp back-end/package.json back-end/package-lock.json "$standalone/"
+          node scripts/verify-runtime-artifact.mjs --check-backend-lock "$standalone/package-lock.json"
           cd "$standalone"
           npm ci --workspaces=false --include=optional --strict-allow-scripts
           npm ls --all --parseable > /dev/null

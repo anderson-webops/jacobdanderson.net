@@ -196,6 +196,14 @@ await writeFile(
 	`${JSON.stringify(backendPackage, null, "\t")}\n`
 );
 
+const lockCheck = spawnSync(process.execPath, [
+	path.join(root, "scripts/verify-runtime-artifact.mjs"),
+	"--check-backend-lock",
+	path.join(artifactRoot, "back-end/package-lock.json")
+], { stdio: "inherit" });
+if (lockCheck.error) throw lockCheck.error;
+if (lockCheck.status !== 0) throw new Error("Standalone backend lock verification failed.");
+
 runSelectedNpm(
 	["ci", "--omit=dev", "--include=optional", "--strict-allow-scripts", "--no-audit", "--no-fund"],
 	path.join(artifactRoot, "back-end")

@@ -18,13 +18,6 @@ const independentRequiredPaths = [
 	"front-end/dist/deployment.json",
 	"front-end/dist/index.html"
 ];
-const requestedRoot = path.resolve(process.argv[2] || ".runtime-artifact");
-const requestedMetadata = await lstat(requestedRoot);
-if (!requestedMetadata.isDirectory() || requestedMetadata.isSymbolicLink()) {
-	throw new Error("Runtime artifact root must be a real directory, not a link.");
-}
-const artifactRoot = await realpath(requestedRoot);
-
 async function withBoundedFile(absolutePath, limit, consume, expectedSize) {
 	const descriptor = await open(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
 	try {
@@ -69,6 +62,43 @@ async function readMetadata(absolutePath) {
 		return contents;
 	});
 }
+
+function verifyStandaloneBackendLock(lock) {
+	if (lock?.lockfileVersion !== 3 || !lock.packages || Array.isArray(lock.packages) || typeof lock.packages !== "object") {
+		throw new Error("Standalone backend lock is missing its package inventory.");
+	}
+	let count = 0;
+	for (const [packagePath, entry] of Object.entries(lock.packages)) {
+		if (!packagePath) continue;
+		const source = typeof entry?.resolved === "string" ? URL.parse(entry.resolved) : null;
+		if (
+			entry?.link || !source || source.origin !== "https://registry.npmjs.org"
+			|| source.username || source.password || source.search || source.hash
+			|| !source.pathname.endsWith(".tgz")
+			|| typeof entry.integrity !== "string" || !/^sha512-[A-Za-z0-9+/]{86}==$/u.test(entry.integrity)
+		) {
+			throw new Error(`Standalone backend lock lacks trusted registry and SHA-512 metadata: ${packagePath}`);
+		}
+		count += 1;
+	}
+	if (count === 0) throw new Error("Standalone backend lock lists no registry packages.");
+	return count;
+}
+
+if (process.argv[2] === "--check-backend-lock") {
+	if (process.argv.length !== 4) throw new Error("Pass one standalone backend lockfile to check.");
+	const lock = JSON.parse(await readMetadata(path.resolve(process.argv[3])));
+	const count = verifyStandaloneBackendLock(lock);
+	process.stdout.write(`Verified registry and SHA-512 metadata for ${count} standalone backend packages.\n`);
+	process.exit(0);
+}
+
+const requestedRoot = path.resolve(process.argv[2] || ".runtime-artifact");
+const requestedMetadata = await lstat(requestedRoot);
+if (!requestedMetadata.isDirectory() || requestedMetadata.isSymbolicLink()) {
+	throw new Error("Runtime artifact root must be a real directory, not a link.");
+}
+const artifactRoot = await realpath(requestedRoot);
 
 async function inventory(directory, inventoryState, prefix = "", depth = 1) {
 	for await (const entry of await opendir(directory)) {
@@ -218,6 +248,7 @@ if (JSON.stringify(actualFiles) !== JSON.stringify(manifest.files)) {
 
 const backendPackage = JSON.parse(await readMetadata(path.join(artifactRoot, "back-end/package.json")));
 const backendLock = JSON.parse(await readMetadata(path.join(artifactRoot, "back-end/package-lock.json")));
+if (currentToolchain) verifyStandaloneBackendLock(backendLock);
 const dependencies = Object.keys(backendPackage.dependencies || {}).sort();
 if (JSON.stringify(dependencies) !== JSON.stringify(manifest.productionDependencies)) {
 	throw new Error("Runtime artifact production-dependency manifest is incomplete.");
