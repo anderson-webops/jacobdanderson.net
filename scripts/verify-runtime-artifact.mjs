@@ -82,13 +82,20 @@ const expectedBuildSdk = {
 	repository: "anderson-webops/vitesse-nuxt-template",
 	commit: "a4dd6f9fcce9bec4275c688d165b993cb7b5ef22",
 	profile: "webops-locked-npm-v1",
-	lockSha256: "87f602703478c129d228479cd4638f46e36057fd9299d214090057ca75d74bde",
-	payloadTreeSha256: "266bb8045b5fd0c689010b9b1b1ec44a489147607836dc583243087e23fcc7b8",
+	lockSha256: "873991714ab20d9d95c0047d037a7ebc9662b9108e8af6e4be56167a1a37f6ff",
+	payloadTreeSha256: "d41deb427bd0b992c0a7f0dc0d45022b2374aab352cb2ff7dae45d02d2e2dca8",
 	archiveSha256: "937f92496a66d6a89955961eb2c70a8e873e4b407b1d4c09e77a0ddec0fafe4d"
 };
 const currentToolchain = manifest.toolchain?.node === "v26.13.1" && manifest.toolchain?.npm === "12.2.2"
 	&& Object.keys(manifest.toolchain.buildSdk || {}).length === Object.keys(expectedBuildSdk).length
 	&& Object.entries(expectedBuildSdk).every(([key, value]) => manifest.toolchain.buildSdk?.[key] === value);
+const retainedMusicBaseline = process.env.RUNTIME_ARTIFACT_ALLOW_RETAINED_NODE26 === "true"
+	&& process.env.RUNTIME_ARTIFACT_REQUIRE_CLEAN === "true"
+	&& expectedCommit === "d86b2fbf9b6b9b4de94e650e1ca67e2d09607131"
+	&& manifest.source.commit === expectedCommit
+	&& manifest.source.tag === "v2.23.5"
+	&& manifest.source.dirty === false
+	&& createHash("sha256").update(manifestBytes).digest("hex") === "1f18ad310e3b1f1098229e75fae54114d1b61a6925b56c2a124ddb7d3ffc2e69";
 const retainedNode26 = process.env.RUNTIME_ARTIFACT_ALLOW_RETAINED_NODE26 === "true"
 	&& process.env.RUNTIME_ARTIFACT_REQUIRE_CLEAN === "true"
 	&& expectedCommit === "9109c6f4008c35f08e7f3f563a0f56d9c87adc0d"
@@ -99,7 +106,7 @@ const retainedNode26 = process.env.RUNTIME_ARTIFACT_ALLOW_RETAINED_NODE26 === "t
 	&& createHash("sha256").update(manifestBytes).digest("hex") === "884b17b6394768031f15dcb54a696fdb31f24b9a25794cad1eed751035a5fbf8";
 const retainedToolchain = process.env.RUNTIME_ARTIFACT_ALLOW_RETAINED_NODE24 === "true"
 	&& manifest.toolchain?.node === "v24.18.1" && manifest.toolchain?.npm === "12.0.2";
-if (!currentToolchain && !retainedNode26 && !retainedToolchain) {
+if (!currentToolchain && !retainedMusicBaseline && !retainedNode26 && !retainedToolchain) {
 	throw new Error("Runtime artifact toolchain must identify the reviewed Node 26.13.1/npm 12.2.2 SDK or an explicitly permitted retained runtime.");
 }
 if (JSON.stringify(manifest.requiredPaths) !== JSON.stringify(independentRequiredPaths)) {
@@ -160,7 +167,7 @@ if (JSON.stringify(dependencies) !== JSON.stringify(manifest.productionDependenc
 }
 if (
 	backendPackage.allowScripts?.["esbuild@0.28.2"] !== false
-	|| ((currentToolchain || retainedNode26) && backendPackage.allowScripts?.["fsevents@2.3.3"] !== false)
+	|| ((currentToolchain || retainedMusicBaseline || retainedNode26) && backendPackage.allowScripts?.["fsevents@2.3.3"] !== false)
 	|| backendPackage.allowScripts?.mongodb !== false
 	|| backendLock.packages?.[""]?.name !== backendPackage.name
 ) {
