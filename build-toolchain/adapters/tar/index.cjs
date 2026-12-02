@@ -6,13 +6,13 @@ const engine = require("tar-engine");
 function extract(options) {
 	if (options.file) return engine.extract(options);
 	const input = new PassThrough();
-	const extraction = engine.extract({ ...options, input });
+	const extraction = engine.extract({ ...options, input: input.iterator({ destroyOnReturn: false }) });
 	const sink = new Writable({
 		write(chunk, encoding, callback) { input.write(chunk, encoding, callback); },
 		final(callback) { input.end(); extraction.then(() => callback(), callback); },
 		destroy(error, callback) { input.destroy(); callback(error); }
 	});
-	extraction.catch(error => sink.destroy(error));
+	extraction.then(() => input.resume(), error => sink.destroy(error));
 	sink.once("finish", () => sink.emit("end"));
 	return sink;
 }
