@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import type { MusicTrack } from "~/utils/music";
-import { ref, useTemplateRef } from "vue";
+import { ref, useTemplateRef, watch } from "vue";
 
-defineProps<{ track: MusicTrack }>();
+const props = defineProps<{ track: MusicTrack; continuous?: boolean }>();
+const emit = defineEmits<{ ended: [] }>();
 const failed = ref(false);
 const audio = useTemplateRef<HTMLAudioElement>("audio");
+
+watch(
+	() => props.track.id,
+	() => {
+		failed.value = false;
+		if (props.continuous) void audio.value?.play().catch(() => {});
+	},
+	{ flush: "post" }
+);
 
 function stopAudio() {
 	if (!audio.value) return;
@@ -26,6 +36,7 @@ onBeforeUnmount(stopAudio);
 			controls
 			autoplay
 			preload="metadata"
+			@ended="emit('ended')"
 			@error="failed = true"
 		/>
 		<p v-if="failed" role="alert">This recording couldn’t be loaded.</p>

@@ -2,13 +2,18 @@
 import type { MusicTrack } from "~/utils/music";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import MusicTrackPlayer from "~/components/MusicTrackPlayer.vue";
-import { loadMusicCatalog, musicSections, musicTime, soundcloudProfile } from "~/utils/music";
+import { loadMusicCatalog, musicSections, musicTime, musicYear, soundcloudProfile } from "~/utils/music";
 
 defineProps<{ standalone?: boolean }>();
 const tracks = shallowRef<MusicTrack[]>([]);
 const ready = ref(false);
 const unavailable = ref(false);
 const active = ref("");
+const shuffleSection = ref<MusicTrack["section"]>();
+const shuffledTrack = computed(() =>
+	shuffleSection.value ? tracks.value.find(track => track.id === active.value) : undefined
+);
+let remaining: string[] = [];
 const groups = computed(() =>
 	musicSections.map(section => ({
 		...section,
@@ -29,7 +34,38 @@ onMounted(async () => {
 onBeforeUnmount(() => request?.abort());
 
 function toggle(track: MusicTrack) {
+	stopShuffle();
 	active.value = active.value === track.id ? "" : track.id;
+}
+
+function stopShuffle() {
+	shuffleSection.value = undefined;
+	remaining = [];
+}
+
+function playNext() {
+	const next = remaining.shift();
+	if (next) {
+		active.value = next;
+	} else {
+		active.value = "";
+		stopShuffle();
+	}
+}
+
+function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
+	if (shuffleSection.value === section) {
+		active.value = "";
+		stopShuffle();
+		return;
+	}
+	remaining = songs.filter(song => song.audio).map(song => song.id);
+	for (let index = remaining.length - 1; index > 0; index--) {
+		const other = Math.floor(Math.random() * (index + 1));
+		[remaining[index], remaining[other]] = [remaining[other]!, remaining[index]!];
+	}
+	shuffleSection.value = section;
+	playNext();
 }
 </script>
 
@@ -60,7 +96,21 @@ function toggle(track: MusicTrack) {
 				<section v-for="group in groups" :key="group.id" :aria-labelledby="group.id">
 					<div class="section-heading">
 						<h2 :id="group.id" tabindex="-1">{{ group.label }}</h2>
+						<button
+							v-if="group.tracks.some(track => track.audio)"
+							class="shuffle"
+							type="button"
+							:aria-label="`Shuffle ${group.label}`"
+							:aria-pressed="shuffleSection === group.id"
+							@click="shuffle(group.id, group.tracks)"
+						>
+							Shuffle
+						</button>
 					</div>
+					<template v-if="shuffleSection === group.id && shuffledTrack">
+						<p class="shuffle-track" role="status">Now playing: {{ shuffledTrack.title }}</p>
+						<MusicTrackPlayer :track="shuffledTrack" continuous @ended="playNext" />
+					</template>
 					<ol>
 						<li
 							v-for="(track, index) in group.tracks"
@@ -70,8 +120,10 @@ function toggle(track: MusicTrack) {
 							<button
 								class="track"
 								type="button"
-								:aria-expanded="active === track.id"
-								:aria-describedby="`duration-${track.id}`"
+								:aria-expanded="!shuffleSection && active === track.id"
+								:aria-describedby="
+									musicYear(track) ? `year-${track.id} duration-${track.id}` : `duration-${track.id}`
+								"
 								:aria-label="`${active === track.id ? 'Close player for' : 'Play'} ${track.title}`"
 								@click="toggle(track)"
 							>
@@ -79,10 +131,15 @@ function toggle(track: MusicTrack) {
 									String(index + 1).padStart(2, "0")
 								}}</span>
 								<span class="track-title">{{ track.title }}</span>
+								<span :id="`year-${track.id}`" class="year">{{ musicYear(track) }}</span>
 								<span :id="`duration-${track.id}`" class="time">{{ musicTime(track.seconds) }}</span>
 								<span class="play-mark" aria-hidden="true">{{ active === track.id ? "■" : "▶" }}</span>
 							</button>
-							<MusicTrackPlayer v-if="active === track.id" :key="track.id" :track="track" />
+							<MusicTrackPlayer
+								v-if="!shuffleSection && active === track.id"
+								:key="track.id"
+								:track="track"
+							/>
 						</li>
 					</ol>
 					<p v-if="ready && !unavailable && !group.tracks.length">No recordings yet.</p>
@@ -166,9 +223,18 @@ function toggle(track: MusicTrack) {
 	justify-content: space-between;
 	gap: 0.25rem 1rem;
 }
-.section-heading > span {
-	color: var(--color-text-muted);
-	font-size: 0.86rem;
+.shuffle {
+	min-height: 44px;
+	padding: 0.35rem 0.75rem;
+	border: 1px solid var(--color-border-strong);
+	border-radius: var(--radius-md);
+}
+.shuffle:hover,
+.shuffle[aria-pressed="true"] {
+	background: var(--color-accent-soft);
+}
+.shuffle-track {
+	margin: 0 0.75rem;
 }
 .library h2 {
 	margin: 0 0 0.55rem;
@@ -185,7 +251,7 @@ function toggle(track: MusicTrack) {
 }
 .track {
 	display: grid;
-	grid-template-columns: 2ch 1fr 4ch 1.4rem;
+	grid-template-columns: 2ch minmax(0, 1fr) 4ch 4ch 1.4rem;
 	gap: 0.8rem;
 	align-items: center;
 	width: 100%;
@@ -194,6 +260,7 @@ function toggle(track: MusicTrack) {
 	text-align: left;
 }
 .track-no,
+.year,
 .time {
 	font-size: 0.85rem;
 	font-variant-numeric: tabular-nums;

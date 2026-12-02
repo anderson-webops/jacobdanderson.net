@@ -1,3 +1,5 @@
+import musicYears from "~/data/musicYears.json";
+
 export const musicSections = [
 	{ id: "finished", label: "Finished" },
 	{ id: "in-progress", label: "In Progress" },
@@ -9,12 +11,18 @@ export interface MusicTrack {
 	title: string;
 	section: (typeof musicSections)[number]["id"];
 	seconds: number;
+	year?: number;
 	audio?: string;
 	soundcloudId?: number;
 	permalink?: string;
 }
 
 export const soundcloudProfile = "https://soundcloud.com/jacoba1100254352";
+const researchedYears = new Map(Object.entries(musicYears));
+
+export function musicYear(track: MusicTrack) {
+	return track.year ?? researchedYears.get(track.id);
+}
 
 export function readMusicCatalog(value: unknown): MusicTrack[] {
 	if (
@@ -42,6 +50,7 @@ export function readMusicCatalog(value: unknown): MusicTrack[] {
 			!musicSections.some(section => section.id === item.section) ||
 			!Number.isSafeInteger(item.seconds) ||
 			item.seconds <= 0 ||
+			(item.year !== undefined && (!Number.isInteger(item.year) || item.year < 1900 || item.year > 2100)) ||
 			(item.audio !== undefined &&
 				(typeof item.audio !== "string" ||
 					!/^[a-z0-9]+(?:-[a-z0-9]+)*-[a-f0-9]{12}\.mp3$/u.test(item.audio))) ||

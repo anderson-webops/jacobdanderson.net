@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MusicTrack } from "~/utils/music";
-import { musicSections, readMusicCatalog } from "~/utils/music";
+import { musicSections, musicYear, readMusicCatalog } from "~/utils/music";
 
 const props = defineProps<{ adminFetch: typeof fetch }>();
 const tracks = ref<(MusicTrack & { hidden?: boolean })[]>([]);
@@ -53,6 +53,15 @@ async function save(body: BodyInit, type: string, query = "") {
 function edit(action: string, id: string, value = {}) {
 	removal.value = "";
 	void save(JSON.stringify({ action, id, ...value }), "application/json");
+}
+function editYear(song: MusicTrack, event: Event) {
+	const input = event.target as HTMLInputElement;
+	const previous = musicYear(song);
+	const year = input.valueAsNumber;
+	input.value = previous === undefined ? "" : String(previous);
+	if (Number.isInteger(year) && year >= 1900 && year <= 2100 && year !== previous) {
+		edit("year", song.id, { year });
+	}
 }
 async function upload() {
 	const song = file.value?.files?.[0];
@@ -116,6 +125,17 @@ async function upload() {
 					<GalleryIcon name="grip" />
 				</button>
 				<strong>{{ song.title }}</strong>
+				<input
+					class="track-year"
+					type="number"
+					min="1900"
+					max="2100"
+					placeholder="Year"
+					:aria-label="`Last worked on: ${song.title}`"
+					:value="musicYear(song)"
+					:disabled="busy"
+					@change="editYear(song, $event)"
+				/>
 				<select
 					:aria-label="`Section for ${song.title}`"
 					:value="song.section"
@@ -157,6 +177,10 @@ form,
 .grip {
 	cursor: grab;
 	touch-action: none;
+}
+.track-year {
+	width: 6rem;
+	min-height: 44px;
 }
 .grip[aria-pressed="true"] {
 	background: var(--color-accent-soft);

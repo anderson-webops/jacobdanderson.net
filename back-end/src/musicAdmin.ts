@@ -8,12 +8,14 @@ import express from "express";
 import { z } from "zod";
 
 const section = z.enum(["finished", "in-progress", "older"]);
+const year = z.number().int().min(1900).max(2100);
 const track = z
 	.object({
 		id: z.string().regex(/^[a-z0-9-]+$/),
 		title: z.string().trim().min(1).max(180),
 		section,
 		seconds: z.number().int().positive(),
+		year: year.optional(),
 		hidden: z.boolean().optional(),
 		audio: z
 			.string()
@@ -30,6 +32,7 @@ const catalog = z.object({ version: z.literal(1), tracks: z.array(track).max(100
 const change = z.discriminatedUnion("action", [
 	z.object({ action: z.literal("move"), id: z.string(), section }),
 	z.object({ action: z.literal("visibility"), id: z.string(), hidden: z.boolean() }),
+	z.object({ action: z.literal("year"), id: z.string(), year }),
 	z.object({ action: z.literal("reorder"), id: z.string(), targetId: z.string(), placement: z.enum(["before", "after"]) }),
 	z.object({ action: z.literal("remove"), id: z.string() })
 ]);
@@ -173,6 +176,9 @@ export function installMusicAdmin(
 					}
 					else if (edit.action === "visibility") {
 						data.tracks[index]!.hidden = edit.hidden;
+					}
+					else if (edit.action === "year") {
+						data.tracks[index]!.year = edit.year;
 					}
 					else if (edit.action === "reorder") {
 						const source = data.tracks[index]!;

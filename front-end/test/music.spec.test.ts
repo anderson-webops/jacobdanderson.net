@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import MusicEditor from "../src/components/MusicEditor.vue";
 import MusicRoom from "../src/components/MusicRoom.vue";
 import catalog from "../src/data/music.json";
-import { loadMusicCatalog, musicTime, readMusicCatalog } from "../src/utils/music";
+import { loadMusicCatalog, musicTime, musicYear, readMusicCatalog } from "../src/utils/music";
 
 const tracks = readMusicCatalog(catalog);
 const local = tracks.find(track => track.section === "in-progress")!;
@@ -22,12 +22,15 @@ describe("music library", () => {
 		expect(tracks.find(track => track.title === "Void")?.section).toBe("in-progress");
 		expect(tracks.find(track => track.title === "The Train Station")?.section).toBe("older");
 		expect(musicTime(65)).toBe("1:05");
+		expect(tracks.every(track => musicYear(track))).toBe(true);
+		expect(musicYear({ ...local, year: 2022 })).toBe(2022);
 	});
 	it.each([
 		[local, local],
 		[{ ...local, audio: "../file.mp3" }],
 		[{ ...local, section: "unlisted" }],
 		[{ ...local, audio: undefined }],
+		[{ ...local, year: 2022.5 }],
 		[{ ...published, soundcloudId: 0 }],
 		[{ ...published, permalink: "https://soundcloud.com/another-artist/song" }],
 		[{ ...local, audio: "https://example.com/file-ab1234567890.mp3" }]
@@ -126,6 +129,37 @@ describe("music library", () => {
 		expect(wrapper.find("[role=alert]").exists()).toBe(false);
 		await wrapper.get(`button[aria-label="Close player for ${local.title}"]`).trigger("click");
 		expect(wrapper.find("audio, iframe").exists()).toBe(false);
+		wrapper.unmount();
+	});
+	it("shows years and shuffles only playable tracks in the selected section without repeats", async () => {
+		const second = tracks.find(track => track.section === local.section && track.id !== local.id)!;
+		const streamOnly = { ...tracks.find(track => !track.audio)!, section: local.section };
+		vi.stubGlobal(
+			"fetch",
+			vi.fn().mockResolvedValue({
+				ok: true,
+				json: async () => ({ version: 1, tracks: [{ ...local, year: 2024 }, second, streamOnly, published] })
+			})
+		);
+		vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+		vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+		vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+		const wrapper = mount(MusicRoom);
+		await flushPromises();
+		expect(wrapper.get(`#year-${local.id}`).text()).toBe("2024");
+		const shuffle = wrapper.get('button[aria-label="Shuffle In Progress"]');
+		await shuffle.trigger("click");
+		expect(shuffle.attributes("aria-pressed")).toBe("true");
+		const player = wrapper.get("audio");
+		const first = player.attributes("src");
+		await player.trigger("ended");
+		expect(wrapper.get("audio").element).toBe(player.element);
+		expect([first, player.attributes("src")].sort()).toEqual(
+			[`/music-library/audio/${local.audio}`, `/music-library/audio/${second.audio}`].sort()
+		);
+		await player.trigger("ended");
+		expect(shuffle.attributes("aria-pressed")).toBe("false");
+		expect(wrapper.find("audio").exists()).toBe(false);
 		wrapper.unmount();
 	});
 });

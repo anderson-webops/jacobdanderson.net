@@ -63,6 +63,9 @@ test("music edits persist across reads and filter both public sections and remov
 		assert.equal((await edit({ action: "remove", id: second })).status, 204);
 		assert.equal((await edit({ action: "move", id, section: "finished" })).status, 204);
 		assert.equal((await pub())[0].section, "finished");
+		assert.equal((await edit({ action: "year", id, year: 25 })).status, 400);
+		assert.equal((await edit({ action: "year", id, year: 2014 })).status, 204);
+		assert.equal((await pub())[0].year, 2014);
 		assert.equal((await edit({ action: "visibility", id, hidden: true })).status, 204);
 		assert.deepEqual(await pub(), []);
 		assert.equal((await edit({ action: "visibility", id, hidden: false })).status, 204);

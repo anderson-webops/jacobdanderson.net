@@ -7,6 +7,7 @@ import { MUSIC_HOST, MUSIC_ORIGIN, MUSIC_ROUTE } from "../front-end/src/config/m
 const catalog = JSON.parse(await readFile(new URL("../front-end/src/data/music.json", import.meta.url), "utf8"));
 const local = catalog.tracks.find(track => track.section === "in-progress");
 const published = catalog.tracks.find(track => track.section === "finished" && !track.audio);
+const recordings = new Set(catalog.tracks.filter(track => track.audio).map(track => `/music-library/audio/${track.audio}`));
 const silentFrame = Buffer.from("//NExAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQu", "base64");
 const sample = process.env.MUSIC_SMOKE_MP3 ? await readFile(process.env.MUSIC_SMOKE_MP3) : Buffer.concat(Array.from({ length: 250 }).fill(silentFrame));
 
@@ -15,7 +16,7 @@ export function serveMusicFixture(request, response, pathname) {
 		response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(catalog));
 		return true;
 	}
-	if (pathname !== `/music-library/audio/${local.audio}`) return false;
+	if (!recordings.has(pathname)) return false;
 	const range = /^bytes=(\d+)-(\d*)$/u.exec(request.headers.range ?? "");
 	const start = range ? Number(range[1]) : 0;
 	const end = range?.[2] ? Math.min(Number(range[2]), sample.length - 1) : sample.length - 1;
@@ -40,7 +41,7 @@ export async function checkMusic(page, origin, port, output) {
 			activity.widgets++;
 			await request.respond({ status: 200, contentType: "text/html", body: "<title>SoundCloud fixture</title>" }, 10);
 		}
-		else if (url.pathname === `/music-library/audio/${local.audio}`) {
+		else if (recordings.has(url.pathname)) {
 			activity.audio++;
 		}
 	};
@@ -79,6 +80,20 @@ export async function checkMusic(page, origin, port, output) {
 			assert.equal(await page.$eval(".sources a", anchor => anchor.href), published.permalink);
 			await page.click(`button[aria-label="Close player for ${published.title}"]`);
 			assert.equal(await page.$("audio, iframe"), null);
+			assert.equal(await page.$eval(`#year-${local.id}`, node => node.textContent), "2026");
+			const shuffle = "button[aria-label=\"Shuffle In Progress\"]";
+			await page.click(shuffle);
+			await page.waitForFunction(() => document.querySelector("audio")?.currentTime > 0.05);
+			const first = await page.$eval("audio", (audio) => {
+				audio.currentTime = audio.duration - 0.2;
+				return audio.src;
+			});
+			await page.waitForFunction((src) => {
+				const audio = document.querySelector("audio");
+				return audio && audio.src !== src && audio.currentTime > 0.05 && audio.currentTime < 1;
+			}, {}, first);
+			await page.click(shuffle);
+			assert.equal(await page.$("audio"), null);
 			assert.ok(activity.audio > start.audio && activity.widgets === 0);
 		}
 		return activity;
