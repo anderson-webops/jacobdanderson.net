@@ -1,4 +1,5 @@
 import type { Server } from "node:http";
+import type { ContentIntake } from "./contentIntake.js";
 import type { GalleryEdit, GalleryStore } from "./models/gallery.js";
 import type { ProjectVisibilityMutation, ProjectVisibilityRecord } from "./models/projectVisibility.js";
 import { Buffer } from "node:buffer";
@@ -11,6 +12,7 @@ import express from "express";
 import helmet from "helmet";
 import { MongoClient } from "mongodb";
 import { z } from "zod";
+import { configureContentIntake, installContentIntake } from "./contentIntake.js";
 import { createGalleryStore, isGallery, isImageId } from "./models/gallery.js";
 import { encodePixels, MAX_SIDE } from "./models/galleryPng.js";
 import { createProjectVisibilityStore } from "./models/projectVisibility.js";
@@ -60,6 +62,7 @@ export interface BackendServices {
 }
 
 export interface AppOptions {
+	contentIntake?: ContentIntake;
 	diagnosticsEnabled?: boolean;
 	diagnosticsKey?: string;
 	isProduction?: boolean;
@@ -190,6 +193,7 @@ export function validateProductionListener(host: string, isProduction: boolean, 
 }
 
 export function createApp({
+	contentIntake,
 	diagnosticsEnabled = false,
 	diagnosticsKey,
 	isProduction = false,
@@ -213,6 +217,7 @@ export function createApp({
 	);
 	const publicDatabaseCapacity = createCapacityGate(PUBLIC_DATABASE_CONCURRENCY);
 	const adminDatabaseCapacity = createCapacityGate(ADMIN_DATABASE_CONCURRENCY);
+	installContentIntake(app, contentIntake);
 
 	app.get("/api/projects/visibility", async (_request, response) => {
 		const releaseCapacity = publicDatabaseCapacity.tryAcquire();
@@ -517,6 +522,7 @@ async function listen(app: ReturnType<typeof createApp>, port: number, host: str
 
 export async function main() {
 	const isProduction = env.NODE_ENV === "production";
+	const contentIntake = await configureContentIntake(env.CONTENT_INTAKE_DIRECTORY, env.CONTENT_INTAKE_KEY);
 	const diagnosticsEnabled = parseBooleanFlag(
 		env.ENABLE_INTERNAL_DIAGNOSTICS,
 		"ENABLE_INTERNAL_DIAGNOSTICS"
@@ -572,6 +578,7 @@ export async function main() {
 		};
 
 		const app = createApp({
+			contentIntake,
 			diagnosticsEnabled,
 			diagnosticsKey,
 			isProduction,

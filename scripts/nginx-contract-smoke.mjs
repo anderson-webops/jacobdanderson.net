@@ -153,6 +153,7 @@ try {
 	const nginxConfig = path.join(workDirectory, "nginx.conf");
 	const mediaRoot = path.join(workDirectory, "media");
 	const musicSnippet = path.join(workDirectory, "music.locations.conf");
+	const intakeSnippet = path.join(workDirectory, "content-intake.locations.conf");
 	const musicFile = "/music-library/audio/recording-ab9876543210.mp3";
 	const musicDirectory = path.join(staticRoot, MUSIC_DOCUMENT.slice(1));
 	await mkdir(path.join(musicDirectory, "admin"), { recursive: true });
@@ -165,6 +166,7 @@ try {
 	await writeFile(path.join(staticRoot, "extra/music/index.html"), "embedded music");
 	await writeFile(path.join(musicDirectory, "index.html"), "standalone music");
 	await writeFile(musicSnippet, (await readFile(path.join(repositoryRoot, "deploy/nginx/jacobdanderson-music.locations.conf"), "utf8")).replaceAll("/srv/jacobdanderson.net/media", mediaRoot));
+	await writeFile(intakeSnippet, (await readFile(path.join(repositoryRoot, "deploy/nginx/jacobdanderson-content-intake.locations.conf"), "utf8")).replace("127.0.0.1:3003", `127.0.0.1:${backendPort}`));
 
 	await mkdir(path.join(staticRoot, "admin"), { recursive: true });
 	await mkdir(path.join(acmeRoot, ".well-known", "acme-challenge"), { recursive: true });
@@ -217,6 +219,7 @@ try {
 		.replace("\t# ssl_certificate /etc/letsencrypt/live/jacobdanderson.net/fullchain.pem;", `\tssl_certificate ${certificate};`)
 		.replace("\t# ssl_certificate_key /etc/letsencrypt/live/jacobdanderson.net/privkey.pem;", `\tssl_certificate_key ${certificateKey};`)
 		.replace("root /srv/jacobdanderson.net/current/front-end/dist;", `root ${staticRoot};`)
+		.replace(`root ${staticRoot};`, `root ${staticRoot};\n\tinclude "${intakeSnippet}";`)
 		.replace("root /var/www/acme;", `root ${acmeRoot};`)
 		.replaceAll("/etc/nginx/jacobdanderson-admin.htpasswd", passwordFile)
 		.replaceAll("/etc/nginx/snippets/jacobdanderson-admin-secret.conf", secretSnippet);
@@ -294,6 +297,14 @@ http {
 	const redirect = await httpRequest(httpPort, "/projects?from=http");
 	assert.equal(redirect.status, 301);
 	assert.equal(redirect.headers.location, "https://jacobdanderson.net/projects?from=http");
+
+	assert.equal((await request(httpsPort, "/api/content-intake")).status, 405);
+	const intake = await request(httpsPort, "/api/content-intake", {
+		method: "POST",
+		headers: { Authorization: "Bearer synthetic-fixture" }
+	});
+	assert.equal(intake.status, 200);
+	assert.equal(JSON.parse(intake.body).headers.authorization, "Bearer synthetic-fixture");
 
 	assert.equal((await httpRequest(httpPort, "/", MUSIC_HOST)).headers.location, `https://${MUSIC_HOST}/`);
 	for (const [hostname, page, expected] of [[MUSIC_HOST, "/", "standalone music"], ["jacobdanderson.net", "/extra/music/", "embedded music"]]) {
