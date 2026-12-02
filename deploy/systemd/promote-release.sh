@@ -151,7 +151,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-install -o root -g root -m 0600 -- "$archive" "$protected_archive"
+chown --no-dereference root:root -- "$protected_archive"
+"$installed_extractor" --copy-reviewed "$archive" "$protected_archive"
 if [[ ! -f "$protected_archive" || -L "$protected_archive" || "$(stat -c '%u:%g:%a' -- "$protected_archive")" != "0:0:600" ]]; then
 	echo "Protected runtime archive copy must be a root:root mode 0600 regular file." >&2
 	exit 1

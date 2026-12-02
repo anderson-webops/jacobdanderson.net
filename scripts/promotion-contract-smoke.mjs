@@ -43,7 +43,11 @@ try {
 	await writeFile(path.join(replacementSource, "payload.txt"), "replacement\n");
 	const replacementPacked = run("tar", ["-C", replacementSource, "-czf", replacementArchive, "."]);
 	assert.equal(replacementPacked.status, 0, replacementPacked.output);
-	await copyFile(archive, protectedArchive);
+	await writeFile(protectedArchive, "", { mode: 0o600 });
+	const copiedArchive = run("python3", [extractor, "--copy-reviewed", archive, protectedArchive]);
+	assert.equal(copiedArchive.status, 0, copiedArchive.output);
+	assert.deepEqual(await readFile(protectedArchive), await readFile(archive));
+	assert.equal((await lstat(protectedArchive)).mode & 0o777, 0o600);
 	await copyFile(replacementArchive, archive);
 	const protectedExtracted = run("python3", [extractor, protectedArchive, protectedDestination]);
 	assert.equal(protectedExtracted.status, 0, protectedExtracted.output);
@@ -219,7 +223,7 @@ try {
 
 	const promoterSource = await readFile(promoter, "utf8");
 	const protectedCopy = promoterSource.indexOf(
-		"install -o root -g root -m 0600 -- \"$archive\" \"$protected_archive\""
+		"\"$installed_extractor\" --copy-reviewed \"$archive\" \"$protected_archive\""
 	);
 	const protectedDigest = promoterSource.indexOf("sha256sum -- \"$protected_archive\"");
 	const protectedExtraction = promoterSource.indexOf(

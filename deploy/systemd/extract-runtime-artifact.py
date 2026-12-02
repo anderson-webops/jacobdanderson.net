@@ -10,13 +10,61 @@ import sys
 import tarfile
 
 MAX_MEMBERS = 50_000
+MAX_ARCHIVE_BYTES = 256 * 1024 * 1024
 MAX_EXPANDED_BYTES = 512 * 1024 * 1024
+MAX_MEMBER_BYTES = 128 * 1024 * 1024
+MAX_METADATA_BYTES = 8 * 1024 * 1024
 MAX_PATH_BYTES = 4_096
 MAX_PATH_DEPTH = 64
+COPY_CHUNK_BYTES = 1024 * 1024
+METADATA_PATHS = {
+    ".runtime-manifest.json",
+    "back-end/package.json",
+    "back-end/package-lock.json",
+    "front-end/dist/deployment.json",
+}
 
 
 def fail(message: str) -> None:
     raise SystemExit(message)
+
+
+def archive_size(descriptor: int) -> int:
+    metadata = os.fstat(descriptor)
+    if not stat.S_ISREG(metadata.st_mode) or not 0 < metadata.st_size <= MAX_ARCHIVE_BYTES:
+        fail("Runtime archive must be a nonempty regular file within the compressed-size limit.")
+    return metadata.st_size
+
+
+def copy_reviewed_archive(source_path: str, destination_path: str) -> None:
+    with ExitStack() as resources:
+        source_descriptor = os.open(source_path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        source = resources.enter_context(os.fdopen(source_descriptor, "rb"))
+        expected_size = archive_size(source_descriptor)
+        destination_descriptor = os.open(destination_path, os.O_WRONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        destination = resources.enter_context(os.fdopen(destination_descriptor, "wb"))
+        destination_stat = os.fstat(destination_descriptor)
+        if (
+            not stat.S_ISREG(destination_stat.st_mode)
+            or destination_stat.st_uid != os.geteuid()
+            or stat.S_IMODE(destination_stat.st_mode) != 0o600
+            or destination_stat.st_nlink != 1
+            or destination_stat.st_size != 0
+        ):
+            fail("Protected archive destination must be a private owned empty regular file.")
+
+        remaining = expected_size
+        while remaining:
+            chunk = source.read(min(COPY_CHUNK_BYTES, remaining))
+            if not chunk:
+                fail("Runtime archive changed during the bounded copy.")
+            destination.write(chunk)
+            remaining -= len(chunk)
+        if source.read(1) or archive_size(source_descriptor) != expected_size:
+            fail("Runtime archive changed during the bounded copy.")
+        destination.flush()
+        if os.fstat(destination_descriptor).st_size != expected_size:
+            fail("Protected archive copy has an unexpected size.")
 
 
 def validated_members(bundle: tarfile.TarFile):
@@ -51,6 +99,10 @@ def validated_members(bundle: tarfile.TarFile):
         if member.isfile():
             if member.size < 0:
                 fail("Archive contains a negative file size.")
+            if member.size > MAX_MEMBER_BYTES:
+                fail("Archive member exceeds the bounded file-size limit.")
+            if relative.as_posix() in METADATA_PATHS and member.size > MAX_METADATA_BYTES:
+                fail("Archive metadata exceeds the bounded file-size limit.")
             total_size += member.size
         if total_size > MAX_EXPANDED_BYTES:
             fail("Archive exceeds the bounded expanded-size limit.")
@@ -81,10 +133,9 @@ def open_directory(root_descriptor: int, parts: tuple[str, ...]) -> int:
 
 def extract_archive(archive_path: str, destination_path: str) -> None:
     with ExitStack() as resources:
-        archive_descriptor = os.open(archive_path, os.O_RDONLY | os.O_NOFOLLOW)
+        archive_descriptor = os.open(archive_path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
         archive_file = resources.enter_context(os.fdopen(archive_descriptor, "rb"))
-        if not stat.S_ISREG(os.fstat(archive_descriptor).st_mode):
-            fail("Runtime archive must be a regular file, not a link.")
+        archive_size(archive_descriptor)
 
         destination_descriptor = os.open(
             destination_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -134,6 +185,9 @@ def extract_archive(archive_path: str, destination_path: str) -> None:
 
 
 def main() -> None:
+    if len(sys.argv) == 4 and sys.argv[1] == "--copy-reviewed":
+        copy_reviewed_archive(sys.argv[2], sys.argv[3])
+        return
     if len(sys.argv) != 3:
         fail("Usage: extract-runtime-artifact.py <runtime.tar.gz> <empty-destination>")
     extract_archive(sys.argv[1], sys.argv[2])

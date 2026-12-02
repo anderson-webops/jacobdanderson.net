@@ -1,9 +1,16 @@
+import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import { lstat, readdir, readFile, realpath } from "node:fs/promises";
+import { constants } from "node:fs";
+import { lstat, open, opendir, realpath } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 
 const manifestName = ".runtime-manifest.json";
+const maxMetadataBytes = 8 * 1024 * 1024;
+const maxFileBytes = 128 * 1024 * 1024;
+const maxInventoryBytes = 512 * 1024 * 1024;
+const maxInventoryEntries = 50_000;
+const maxPathDepth = 64;
 const independentRequiredPaths = [
 	"back-end/dist/server.js",
 	"back-end/package-lock.json",
@@ -18,25 +25,71 @@ if (!requestedMetadata.isDirectory() || requestedMetadata.isSymbolicLink()) {
 }
 const artifactRoot = await realpath(requestedRoot);
 
-async function hashFile(absolutePath) {
-	return createHash("sha256").update(await readFile(absolutePath)).digest("hex");
+async function withBoundedFile(absolutePath, limit, consume, expectedSize) {
+	const descriptor = await open(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+	try {
+		const metadata = await descriptor.stat();
+		if (!metadata.isFile() || metadata.size > limit || (expectedSize !== undefined && expectedSize !== metadata.size)) {
+			throw new Error(`Runtime artifact file exceeds its size or file-type bound: ${path.basename(absolutePath)}`);
+		}
+		const result = await consume(descriptor, metadata.size);
+		if ((await descriptor.stat()).size !== metadata.size) {
+			throw new Error(`Runtime artifact file changed during verification: ${path.basename(absolutePath)}`);
+		}
+		return result;
+	}
+	finally {
+		await descriptor.close();
+	}
 }
 
-async function inventory(directory, prefix = "", directories = []) {
-	const files = [];
-	for (const entry of await readdir(directory, { withFileTypes: true })) {
+async function hashFile(absolutePath, expectedSize) {
+	return withBoundedFile(absolutePath, maxFileBytes, async (descriptor, size) => {
+		const hash = createHash("sha256");
+		let hashedBytes = 0;
+		if (size > 0) {
+			for await (const chunk of descriptor.createReadStream({ autoClose: false, end: size - 1, highWaterMark: 64 * 1024 })) {
+				hash.update(chunk);
+				hashedBytes += chunk.length;
+			}
+		}
+		if (hashedBytes !== size) throw new Error(`Runtime artifact file ended early: ${path.basename(absolutePath)}`);
+		return hash.digest("hex");
+	}, expectedSize);
+}
+
+async function readMetadata(absolutePath) {
+	return withBoundedFile(absolutePath, maxMetadataBytes, async (descriptor, size) => {
+		const contents = Buffer.alloc(size);
+		for (let offset = 0; offset < size;) {
+			const { bytesRead } = await descriptor.read(contents, offset, size - offset, offset);
+			if (bytesRead === 0) throw new Error(`Runtime artifact metadata ended early: ${path.basename(absolutePath)}`);
+			offset += bytesRead;
+		}
+		return contents;
+	});
+}
+
+async function inventory(directory, inventoryState, prefix = "", depth = 1) {
+	for await (const entry of await opendir(directory)) {
 		const relativePath = path.posix.join(prefix, entry.name);
 		if (relativePath === manifestName) continue;
+		inventoryState.count += 1;
+		if (inventoryState.count > maxInventoryEntries || depth > maxPathDepth) {
+			throw new Error("Runtime artifact exceeds its inventory count or depth bound.");
+		}
 		const absolutePath = path.join(directory, entry.name);
 		const metadata = await lstat(absolutePath);
 		if ((metadata.mode & 0o022) !== 0) throw new Error(`Artifact path is group/world writable: ${relativePath}`);
 		if (metadata.isDirectory()) {
-			directories.push(relativePath);
-			files.push(...await inventory(absolutePath, relativePath, directories));
+			inventoryState.directories.push(relativePath);
+			await inventory(absolutePath, inventoryState, relativePath, depth + 1);
 		}
 		else if (metadata.isFile()) {
-			files.push({
-				hash: await hashFile(absolutePath),
+			inventoryState.bytes += metadata.size;
+			if (inventoryState.bytes > maxInventoryBytes) throw new Error("Runtime artifact exceeds its total file-size bound.");
+			inventoryState.files.push({
+				hash: await hashFile(absolutePath, metadata.size),
 				mode: metadata.mode & 0o777,
 				path: relativePath,
 				size: metadata.size,
@@ -47,7 +100,6 @@ async function inventory(directory, prefix = "", directories = []) {
 			throw new Error(`Runtime artifact contains a link or special file: ${relativePath}`);
 		}
 	}
-	return files.sort((left, right) => left.path.localeCompare(right.path));
 }
 
 function impliedDirectories(files) {
@@ -62,10 +114,13 @@ function impliedDirectories(files) {
 	return [...directories].sort();
 }
 
-const manifestBytes = await readFile(path.join(artifactRoot, manifestName));
+const manifestBytes = await readMetadata(path.join(artifactRoot, manifestName));
 const manifest = JSON.parse(manifestBytes);
 if (manifest.schemaVersion !== 1 || manifest.service !== "jacobdanderson.net") {
 	throw new Error("Runtime artifact manifest has an unsupported identity or schema version.");
+}
+if (!Array.isArray(manifest.files) || manifest.files.length > maxInventoryEntries) {
+	throw new Error("Runtime artifact manifest exceeds its file-count bound.");
 }
 if (!/^[a-f0-9]{40}$/u.test(manifest.source?.commit || "")) {
 	throw new Error("Runtime artifact manifest is missing a full source commit.");
@@ -144,8 +199,10 @@ for (const forbiddenPath of [
 	}
 }
 
-const actualDirectories = [];
-const actualFiles = await inventory(artifactRoot, "", actualDirectories);
+const actualInventory = { bytes: manifestBytes.length, count: 1, directories: [], files: [] };
+await inventory(artifactRoot, actualInventory);
+const actualDirectories = actualInventory.directories;
+const actualFiles = actualInventory.files.sort((left, right) => left.path.localeCompare(right.path));
 actualDirectories.sort();
 if (JSON.stringify(actualDirectories) !== JSON.stringify(impliedDirectories(manifest.files || []))) {
 	throw new Error("Runtime artifact directory inventory mismatch.");
@@ -159,8 +216,8 @@ if (JSON.stringify(actualFiles) !== JSON.stringify(manifest.files)) {
 	throw new Error(`Runtime artifact inventory or hash mismatch${firstMismatch ? ` at ${firstMismatch}` : ""}.`);
 }
 
-const backendPackage = JSON.parse(await readFile(path.join(artifactRoot, "back-end/package.json"), "utf8"));
-const backendLock = JSON.parse(await readFile(path.join(artifactRoot, "back-end/package-lock.json"), "utf8"));
+const backendPackage = JSON.parse(await readMetadata(path.join(artifactRoot, "back-end/package.json")));
+const backendLock = JSON.parse(await readMetadata(path.join(artifactRoot, "back-end/package-lock.json")));
 const dependencies = Object.keys(backendPackage.dependencies || {}).sort();
 if (JSON.stringify(dependencies) !== JSON.stringify(manifest.productionDependencies)) {
 	throw new Error("Runtime artifact production-dependency manifest is incomplete.");
@@ -180,7 +237,7 @@ if (JSON.stringify(nativeBindings) !== JSON.stringify(manifest.nativeBindings)) 
 	throw new Error("Runtime artifact native-binding inventory is incomplete.");
 }
 
-const deployment = JSON.parse(await readFile(path.join(artifactRoot, "front-end/dist/deployment.json"), "utf8"));
+const deployment = JSON.parse(await readMetadata(path.join(artifactRoot, "front-end/dist/deployment.json")));
 const deploymentCommit = String(deployment.commit || "");
 if (
 	deployment.ok !== true
