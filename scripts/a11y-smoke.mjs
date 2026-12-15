@@ -559,7 +559,8 @@ async function checkReadingLayout(browser, route) {
 
 			if (width === 320) {
 				if (route === "/classes") {
-					assert.ok(await page.$eval(".rate-card .button-secondary", link => link.getBoundingClientRect().bottom <= 640));
+					const bottom = await page.$eval(".rate-card .button-secondary", link => link.getBoundingClientRect().bottom);
+					assert.ok(bottom <= 640, `Lesson booking actions end at ${bottom}px on a 320×640 display`);
 				}
 				await page.addStyleTag({ content: `
 					* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }

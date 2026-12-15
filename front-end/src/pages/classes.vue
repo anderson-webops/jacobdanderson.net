@@ -9,7 +9,7 @@ const lessonEmail = `mailto:classes@jacobdanderson.net?subject=Lesson%20request&
 		<section class="hero">
 			<div class="hero-copy">
 				<h1>Private lessons</h1>
-				<p>Programming, math, science and Spanish for students from grade school through adulthood.</p>
+				<p>Programming, math, science and Spanish, from grade school to adulthood.</p>
 			</div>
 			<div class="rate-card">
 				<dl class="rates">
@@ -24,7 +24,7 @@ const lessonEmail = `mailto:classes@jacobdanderson.net?subject=Lesson%20request&
 						<dd class="slot">Book 60 min</dd>
 					</div>
 				</dl>
-				<p class="booking-note">The hour includes a 10-minute buffer if we need to finish up.</p>
+				<p class="booking-note">The hour includes a 10-minute buffer if needed.</p>
 				<div class="button-row">
 					<a class="button-primary" href="https://scheduler.classes.jacobdanderson.net/">Open scheduler</a>
 					<a class="button-secondary" :href="lessonEmail">Request by email</a>
@@ -60,14 +60,14 @@ const lessonEmail = `mailto:classes@jacobdanderson.net?subject=Lesson%20request&
 .hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 1.5rem 3rem;
+	gap: 1rem 3rem;
 	align-items: start;
 }
 
 .hero-copy {
 	display: flex;
 	flex-direction: column;
-	gap: 1.1rem;
+	gap: 0.75rem;
 }
 
 .hero-copy h1 {
@@ -120,8 +120,8 @@ const lessonEmail = `mailto:classes@jacobdanderson.net?subject=Lesson%20request&
 	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
-	gap: 0.9rem;
-	padding: min(var(--panel-padding-roomy), 6cqi);
+	gap: 0.75rem;
+	padding: min(var(--panel-padding-roomy), 4.5cqi);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-lg);
 	background: var(--color-surface-strong);
