@@ -170,6 +170,8 @@ try {
 
 	await mkdir(path.join(staticRoot, "admin"), { recursive: true });
 	await mkdir(path.join(acmeRoot, ".well-known", "acme-challenge"), { recursive: true });
+	await mkdir(path.join(staticRoot, "404"), { recursive: true });
+	await writeFile(path.join(staticRoot, "404/index.html"), "Page not found");
 	await writeFile(path.join(staticRoot, "index.html"), "ok\n");
 	await writeFile(path.join(staticRoot, "deployment.json"), "{\"commit\":\"synthetic\",\"ref\":\"v2.14.2\"}\n");
 	await writeFile(path.join(staticRoot, "admin", "index.html"), "admin\n");
@@ -340,6 +342,16 @@ http {
 	}
 	assert.ok((await request(httpsPort, "/")).headers["content-security-policy"].includes("frame-src 'none';"));
 
+	const missing = await request(httpsPort, "/missing/portfolio-page");
+	assert.equal(missing.status, 404);
+	assert.equal(missing.body, "Page not found");
+	assert.notEqual((await request(httpsPort, "/assets/missing.js")).body, missing.body);
+	for (const pathname of ["/teaching", "/teaching/"]) {
+		const response = await request(httpsPort, `${pathname}?from=old`);
+		assert.equal(response.status, 308);
+		const destination = new URL(response.headers.location);
+		assert.equal(destination.pathname + destination.search, "/classes/?from=old");
+	}
 	const canonicalRelease = await request(httpsPort, "/deployment.json");
 	assert.equal(canonicalRelease.status, 200);
 	assert.deepEqual(JSON.parse(canonicalRelease.body), { commit: "synthetic", ref: "v2.14.2" });

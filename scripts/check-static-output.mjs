@@ -19,6 +19,7 @@ const requiredFiles = [
 	"images/music-sleeve.svg",
 	...galleryFiles,
 	"index.html",
+	"404/index.html",
 	"about/index.html",
 	"experience/index.html",
 	"projects/index.html",
@@ -79,6 +80,9 @@ function requireMatch(file, pattern, description) {
 	process.exit(1);
 }
 
+requireMatch("404/index.html", /<h1[^>]*>Page not found<\/h1>/, "missing recovery heading");
+requireMatch("404/index.html", /<a[^>]*href="\/"[^>]*>Return home<\/a>/, "missing home link");
+requireMatch("404/index.html", /<meta[^>]*content="noindex,follow"/, "404 must not be indexed");
 requireMatch("other-projects/index.html", /<title>Other Projects \| Jacob Anderson<\/title>/, "route title missing");
 requireMatch(
 	"other-projects/index.html",
@@ -107,7 +111,7 @@ if (!sitemapTargets.length || sitemapTargets.some(target =>
 	console.error("Static output check failed for front-end/dist/sitemap.xml: canonical site URLs are required.");
 	process.exit(1);
 }
-if (sitemap.includes("/admin") || sitemap.includes("/other-projects") || sitemap.includes(GALLERY_DOCUMENTS)) {
+if (sitemap.includes("/404") || sitemap.includes("/admin") || sitemap.includes("/other-projects") || sitemap.includes(GALLERY_DOCUMENTS)) {
 	console.error("Static output check failed for front-end/dist/sitemap.xml: unlisted routes must be excluded.");
 	process.exit(1);
 }

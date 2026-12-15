@@ -95,6 +95,7 @@ export default defineConfig(({ command }) => ({
 	// https://github.com/antfu/vite-ssg
 	ssgOptions: {
 		dirStyle: "nested",
+		includedRoutes: paths => [...paths.filter(route => !route.includes(":") && !route.includes("*")), "/404"],
 		script: "async",
 		formatting: "minify",
 		beastiesOptions: false,
@@ -103,7 +104,7 @@ export default defineConfig(({ command }) => ({
 		},
 		async onFinished() {
 			await generateSitemap({
-				exclude: [MUSIC_DOCUMENT, `${MUSIC_DOCUMENT}/admin`, "/admin", "/other-projects", ...GALLERY_SITES.flatMap(site => [galleryDocumentPath(site), `${galleryDocumentPath(site)}/admin`])],
+				exclude: [MUSIC_DOCUMENT, `${MUSIC_DOCUMENT}/admin`, "/admin", "/other-projects", "/404", ...GALLERY_SITES.flatMap(site => [galleryDocumentPath(site), `${galleryDocumentPath(site)}/admin`])],
 				hostname: "https://jacobdanderson.net",
 				robots: [
 					{ userAgent: "GPTBot", disallow: "/" },

@@ -375,7 +375,18 @@ server {
 		return 404;
 	}
 
+	location ~ ^/teaching/?$ {
+		if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+		return 308 /classes/$is_args$args;
+	}
+
+	location = /404/index.html {
+		internal;
+		try_files $uri =404;
+	}
+
 	location / {
+		error_page 404 /404/index.html;
 		if ($request_method !~ ^(GET|HEAD)$) { return 405; }
 		try_files $uri $uri/ $uri/index.html =404;
 	}
