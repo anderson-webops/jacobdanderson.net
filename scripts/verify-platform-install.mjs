@@ -18,8 +18,8 @@ if (
 	|| receipt.node !== "26.13.1"
 	|| receipt.versions.npm !== "12.2.2"
 	|| receipt.profile !== "webops-locked-npm-v1"
-	|| receipt.lockSha256 !== "ccbd936b3d2270f30c8517e7302258e08f5bb3955bddf7a9336e8f55f921a829"
-	|| receipt.payloadTreeSha256 !== "e5d83b0eebb878d3b95581a82e5d43e6a5b538eca9b5b7f000a630c55dd06f6e"
+	|| receipt.lockSha256 !== "232a07cfcd9bd7f742828f73185f5a9e34d1d5c80f43df1d678bdd0693f57164"
+	|| receipt.payloadTreeSha256 !== "d60641190c5064268695e57ad3b0790b4a4aefe6c99e37b683f3530702c91227"
 ) {
 	throw new Error("Platform qualification requires the exact reviewed Node 26.13.1/npm 12.2.2 SDK.");
 }

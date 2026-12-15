@@ -28,8 +28,8 @@ const buildSdk = {
 	repository: "anderson-webops/vitesse-nuxt-template",
 	commit: "a4dd6f9fcce9bec4275c688d165b993cb7b5ef22",
 	profile: "webops-locked-npm-v1",
-	lockSha256: "ccbd936b3d2270f30c8517e7302258e08f5bb3955bddf7a9336e8f55f921a829",
-	payloadTreeSha256: "e5d83b0eebb878d3b95581a82e5d43e6a5b538eca9b5b7f000a630c55dd06f6e",
+	lockSha256: "232a07cfcd9bd7f742828f73185f5a9e34d1d5c80f43df1d678bdd0693f57164",
+	payloadTreeSha256: "d60641190c5064268695e57ad3b0790b4a4aefe6c99e37b683f3530702c91227",
 	archiveSha256: "937f92496a66d6a89955961eb2c70a8e873e4b407b1d4c09e77a0ddec0fafe4d"
 };
 const artifactContract = JSON.parse(await readFile(path.join(root, "deploy/runtime-artifact.json"), "utf8"));
