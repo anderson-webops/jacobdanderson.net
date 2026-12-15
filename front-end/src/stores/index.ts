@@ -70,7 +70,7 @@ export const useMainStore = defineStore("main", {
 					label: "Teaching work",
 					title: "Private programming, STEM & Spanish instruction",
 					summary: "One-on-one lessons through Classes with Jacob, informed by four years at Juni Learning.",
-					details: "$40 per 50-minute lesson through the teaching site."
+					details: "$20 for a 25-minute lesson or $40 for a 50-minute lesson."
 				}
 			},
 			education: [

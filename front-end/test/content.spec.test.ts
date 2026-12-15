@@ -126,25 +126,28 @@ describe("focused public content", () => {
 		wrapper.unmount();
 	});
 
-	it("retains lesson subjects, pricing, consultation, and billing terms", () => {
+	it("retains lesson subjects, consultation, and billing terms", () => {
 		const wrapper = mount(Classes, { global });
-		for (const phrase of [
-			"math",
-			"$40",
-			"50-minute",
-			"Free consultation",
-			"Missed or canceled sessions are not billed"
-		]) {
+		for (const phrase of ["math", "Free consultation", "Missed or canceled sessions are not billed"]) {
 			expect(wrapper.text()).toContain(phrase);
 		}
-		expect(wrapper.text().indexOf("$40")).toBeLessThan(wrapper.text().indexOf("Request a 50-minute lesson"));
-		expect(wrapper.get(".button-primary").attributes("href")).toContain(
-			"mailto:classes@jacobdanderson.net?subject=50-minute"
-		);
-		expect(wrapper.get(".button-secondary").attributes("href")).toBe(
-			"https://scheduler.classes.jacobdanderson.net/"
-		);
 		expect(wrapper.findAll(".subjects li")).toHaveLength(7);
+		wrapper.unmount();
+	});
+
+	it("pairs each lesson with its rate and scheduler slot before booking", () => {
+		const wrapper = mount(Classes, { global });
+		const rates = wrapper.findAll(".price").map(row => row.findAll("dt, dd").map(field => field.text()));
+		expect(rates).toEqual([
+			["25-minute lesson", "$20", "Book 30 min"],
+			["50-minute lesson", "$40", "Book 60 min"]
+		]);
+		expect(wrapper.get(".booking-note").text()).toContain("10-minute buffer at the end of the hour");
+		expect(wrapper.text().indexOf("$40")).toBeLessThan(wrapper.text().indexOf("Open scheduler"));
+		expect(wrapper.get(".button-primary").attributes("href")).toBe("https://scheduler.classes.jacobdanderson.net/");
+		expect(wrapper.get(".button-secondary").attributes("href")).toBe(
+			"mailto:classes@jacobdanderson.net?subject=Lesson%20request"
+		);
 		wrapper.unmount();
 	});
 

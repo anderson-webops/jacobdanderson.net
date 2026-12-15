@@ -13,9 +13,20 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 				</p>
 			</div>
 			<div class="rate-card">
-				<p class="price">
-					<span class="amount">$40</span>
-					<span class="details">per 50-minute lesson</span>
+				<dl class="rates">
+					<div class="price">
+						<dt>25-minute lesson</dt>
+						<dd class="amount">$20</dd>
+						<dd class="slot">Book 30 min</dd>
+					</div>
+					<div class="price">
+						<dt>50-minute lesson</dt>
+						<dd class="amount">$40</dd>
+						<dd class="slot">Book 60 min</dd>
+					</div>
+				</dl>
+				<p class="booking-note">
+					I leave a 10-minute buffer at the end of the hour in case we need to finish up.
 				</p>
 				<ul class="rate-terms">
 					<li>Free consultation before the first lesson to discuss goals, schedule, and fit.</li>
@@ -24,15 +35,12 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 			</div>
 			<div class="lesson-links">
 				<div class="button-row">
-					<a
-						class="button-primary"
-						href="mailto:classes@jacobdanderson.net?subject=50-minute%20lesson%20request"
-					>
-						Request a 50-minute lesson
+					<a class="button-primary" href="https://scheduler.classes.jacobdanderson.net/">Open scheduler</a>
+					<a class="button-secondary" href="mailto:classes@jacobdanderson.net?subject=Lesson%20request">
+						Request by email
 					</a>
-					<a class="button-secondary" href="https://scheduler.classes.jacobdanderson.net/">Open scheduler</a>
 				</div>
-				<p>Include the subject, your goals and availability in your email.</p>
+				<p>Include the subject, lesson length, goals and availability in your email.</p>
 				<ul class="subjects" aria-label="Subjects">
 					<li v-for="subject in subjects" :key="subject">{{ subject }}</li>
 				</ul>
@@ -49,6 +57,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 
 <style scoped>
 .classes-page {
+	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-section);
@@ -56,7 +65,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 
 .hero {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1.5rem 3rem;
 	align-items: start;
 }
@@ -68,7 +77,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 }
 
 .hero-copy h1 {
-	font-size: clamp(2.3rem, 5vw, 3.25rem);
+	font-size: min(26cqi, clamp(2.3rem, 5vw, 3.25rem));
 	line-height: 1.08;
 }
 
@@ -81,7 +90,6 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 .lesson-links {
 	display: grid;
 	gap: 1rem;
-	justify-items: start;
 }
 
 .lesson-links p {
@@ -97,42 +105,75 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 	color: var(--color-text-muted);
 }
 
-@media (min-width: 861px) {
+@container (min-width: 51rem) {
+	.hero {
+		grid-template-columns: minmax(0, 1fr) 20rem;
+		grid-template-rows: auto 1fr;
+	}
+
 	.rate-card {
 		grid-column: 2;
 		grid-row: 1 / 3;
 	}
+
+	.lesson-links {
+		justify-items: start;
+	}
 }
 
 .rate-card {
+	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
 	gap: 0.9rem;
-	padding: var(--panel-padding-roomy);
+	padding: min(var(--panel-padding-roomy), 6cqi);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-lg);
 	background: var(--color-surface-strong);
 	box-shadow: var(--shadow-card);
 }
 
+.rates {
+	display: grid;
+	gap: 0.9rem;
+}
+
 .price {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 0.3rem 0.6rem;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 0.6rem;
+}
+
+.price dt {
+	font-weight: 650;
 }
 
 .amount {
+	grid-column: 2;
+	grid-row: 1 / 3;
+	align-self: center;
 	font-family: var(--font-display);
-	font-size: clamp(2.8rem, 6vw, 3.5rem);
+	font-size: 2.5rem;
 	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 	line-height: 1;
 	color: var(--color-text);
 }
 
-.details {
+.slot,
+.booking-note {
 	color: var(--color-text-muted);
-	font-weight: 600;
+	text-wrap: balance;
+}
+
+@container (max-width: 14rem) {
+	.price {
+		grid-template-columns: 1fr;
+	}
+
+	.amount {
+		grid-area: auto;
+	}
 }
 
 .rate-terms {
@@ -163,16 +204,6 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 .format p {
 	color: var(--color-text-muted);
 	max-width: 70ch;
-}
-
-@media (max-width: 860px) {
-	.lesson-links {
-		justify-items: stretch;
-	}
-
-	.hero {
-		grid-template-columns: 1fr;
-	}
 }
 </style>
 
