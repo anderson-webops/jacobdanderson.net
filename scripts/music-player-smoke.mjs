@@ -63,13 +63,18 @@ export async function checkMusic(page, origin, port, output) {
 			assert.deepEqual(activity, start);
 			assert.equal(await page.$("iframe, audio"), null);
 			await page.screenshot({ path: `${output}/music-${standalone ? "mobile" : "desktop"}.png` });
-			await page.click(".section-index a[href=\"#older\"]");
-			await page.reload({ waitUntil: "networkidle0" });
-			await page.waitForFunction(() => {
-				const heading = document.querySelector("#older");
-				const first = heading.closest("section").querySelector("button.track");
-				return document.activeElement === heading && heading.getBoundingClientRect().top >= 0 && first?.getBoundingClientRect().bottom <= innerHeight;
-			});
+			for (const section of ["finished", "in-progress", "older"]) {
+				await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+				await page.click(`.section-index a[href="#${section}"]`);
+				await page.waitForFunction(id => location.hash === `#${id}`, {}, section);
+				await page.reload({ waitUntil: "networkidle0" });
+				await page.waitForFunction((id) => {
+					const heading = document.getElementById(id);
+					const first = heading.closest("section").querySelector("button.track");
+					const header = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 0;
+					return document.activeElement === heading && heading.getBoundingClientRect().top >= header && first?.getBoundingClientRect().bottom <= innerHeight;
+				}, {}, section);
+			}
 			const row = `button[aria-label="Play ${local.title}"]`;
 			await page.focus(row);
 			await page.keyboard.press("Enter");

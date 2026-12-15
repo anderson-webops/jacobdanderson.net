@@ -13,7 +13,7 @@ export function useProjectIndexScroll(load: () => Promise<boolean>) {
 		const card = Array.from(cards).find(item => item.getBoundingClientRect().bottom > window.innerHeight / 2);
 		const group = card?.closest("section")?.getAttribute("aria-labelledby");
 		bookmark =
-			card && group
+			card && group && window.scrollY > 0
 				? { id: card.id, group, offset: card.getBoundingClientRect().top, scroll: window.scrollY }
 				: undefined;
 	});
@@ -29,7 +29,10 @@ export async function restoreProjectIndex(saved: { top: number; left: number }) 
 		const card = document.getElementById(bookmark.id);
 		if (card) return { el: card, top: bookmark.offset, behavior: "instant" as const };
 		const heading = document.getElementById(bookmark.group);
-		if (heading) return { el: heading, top: 88, behavior: "instant" as const };
+		if (heading) {
+			heading.scrollIntoView({ block: "start", behavior: "instant" });
+			return false;
+		}
 		return { top: 0 };
 	}
 	return { ...saved, behavior: "instant" as const };

@@ -87,6 +87,10 @@ html {
 	background: var(--color-background-alt);
 }
 
+html:has(.music-room [aria-busy="true"]) {
+	scroll-behavior: auto;
+}
+
 body {
 	background: var(--color-background-alt);
 	color: var(--color-text);

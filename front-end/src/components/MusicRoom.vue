@@ -104,7 +104,7 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 					</div>
 				</div>
 			</header>
-			<div class="library">
+			<div class="library" :aria-busy="!ready">
 				<p v-if="unavailable" role="alert">Couldn’t load the music library.</p>
 				<nav aria-label="Music sections" class="section-index">
 					<a v-for="group in groups" :key="group.id" :href="`#${group.id}`">{{ group.label }}</a>
