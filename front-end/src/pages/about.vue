@@ -18,28 +18,20 @@ const workingLanguages = computed(() =>
 				<header class="page-intro">
 					<h1>About Jacob</h1>
 					<p>
-						I’m a computer engineer and Patent Technical Specialist at Meunier Carlin & Curfman, supporting
-						patent attorneys with technical analysis and application preparation.
+						At BYU I built sensor systems and simulated how radiation affects circuits. Today I draw on that
+						engineering background to help patent attorneys at Meunier Carlin & Curfman understand
+						inventions.
 					</p>
 				</header>
 				<div class="about-copy">
-					<section aria-labelledby="engineering-heading">
-						<h2 id="engineering-heading">Engineering</h2>
-						<p>
-							My engineering work spans circuit simulation, sensing hardware, embedded systems, and
-							software. At BYU I contributed to glucose-monitoring research and the OSCRE
-							radiation-effects simulation framework, co-authoring its ISCAS 2025 paper, and helped
-							deliver an industrial drill monitoring demo for Epiroc.
-						</p>
-					</section>
 					<section aria-labelledby="beyond-heading">
 						<h2 id="beyond-heading">Beyond the firm</h2>
 						<p>
-							I work on technical operations at AudioT and teach through Classes with Jacob, building on
-							four years of instruction and instructor coaching at Juni Learning. Earlier product work
-							includes co-founding the Stride search-and-rescue device concept.
+							I work in technical operations at AudioT and teach programming, math, science and Spanish
+							through <RouterLink to="/classes">Classes with Jacob</RouterLink>.
 						</p>
 					</section>
+					<RouterLink class="section-link" to="/extra">Galleries, music &amp; games</RouterLink>
 				</div>
 			</div>
 			<aside class="about-aside" aria-label="Quick facts">

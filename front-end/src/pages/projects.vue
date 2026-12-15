@@ -23,7 +23,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 	<div class="projects-page">
 		<header class="page-intro">
 			<h1>Selected projects</h1>
-			<p>Engineering and research work I can speak to in depth.</p>
+			<RouterLink class="section-link" to="/other-projects">Other projects</RouterLink>
 		</header>
 
 		<section class="project-list" aria-label="Selected projects">
@@ -39,10 +39,11 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 					<p class="description">{{ project.description }}</p>
 					<details class="disclosure">
 						<summary tabindex="0">
-							<span class="when-closed">Role & results</span><span class="when-open">Hide details</span>
+							<span class="when-closed">Technical details</span>
+							<span class="when-open">Hide details</span>
+							<span class="visually-hidden"> for {{ project.shortName }}</span>
 						</summary>
 						<div class="details-body">
-							<p class="role"><span class="label">Role</span> {{ project.role }}</p>
 							<ul class="bullet-list">
 								<li v-for="(result, resultIndex) in project.results" :key="resultIndex">
 									{{ result }}
@@ -66,7 +67,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 		</section>
 
 		<nav class="related-links" aria-label="Related pages">
-			<RouterLink class="section-link" to="/other-projects">Other projects</RouterLink>
+			<RouterLink class="section-link" to="/extra/websites">Websites I’ve built</RouterLink>
 			<RouterLink class="section-link" to="/extra">Galleries, music &amp; games</RouterLink>
 		</nav>
 	</div>
@@ -76,7 +77,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 .projects-page {
 	display: flex;
 	flex-direction: column;
-	gap: 2.75rem;
+	gap: 1.5rem;
 }
 
 .project-list {
@@ -89,7 +90,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 	display: grid;
 	grid-template-columns: var(--date-column) minmax(0, 1fr);
 	gap: 0.35rem 2rem;
-	padding: 1.9rem 0;
+	padding: 1.4rem 0;
 	border-bottom: 1px solid var(--color-border);
 }
 
@@ -129,14 +130,6 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 	gap: 0.7rem;
 	margin-top: 0.8rem;
 	max-width: var(--text-measure);
-}
-
-.role {
-	color: var(--color-text-muted);
-}
-
-.role .label {
-	margin-right: 0.4rem;
 }
 
 .artifact-links {

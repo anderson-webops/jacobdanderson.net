@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useMainStore } from "~/stores";
 
+const route = useRoute();
 const store = useMainStore();
 const profile = computed(() => store.userProfile);
 const externalProfiles = computed(() => profile.value.profiles.filter(item => !item.href.startsWith("/")));
@@ -12,7 +13,7 @@ const externalProfiles = computed(() => profile.value.profiles.filter(item => !i
 		<div class="footer-shell">
 			<div class="footer-identity">
 				<p class="footer-name">{{ profile.name }}</p>
-				<p class="footer-note">
+				<p v-if="!route.path.startsWith('/contact')" class="footer-note">
 					{{ profile.location }}. Patent work is performed through Meunier Carlin & Curfman.
 				</p>
 			</div>

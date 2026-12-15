@@ -1,26 +1,40 @@
 <script lang="ts" setup>
-import type { OtherProjectCategory } from "~/data/otherProjects";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useProjectVisibility } from "~/composables/useProjectVisibility";
 import { otherProjectCategories, otherProjects } from "~/data/otherProjects";
+import { toAnchor } from "~/utils/anchor";
 
-const allCategoriesLabel = "All projects" as const;
-const selectedCategory = ref<OtherProjectCategory | typeof allCategoriesLabel>(allCategoriesLabel);
+const route = useRoute();
+const router = useRouter();
 const { errorMessage, hasLoadedVisibility, isLoading, isProjectVisible, loadVisibility } = useProjectVisibility();
 
-const visibleProjects = computed(() =>
-	otherProjects.filter(
-		project =>
-			isProjectVisible(project) &&
-			(selectedCategory.value === allCategoriesLabel || project.category === selectedCategory.value)
-	)
-);
+const filterLabels = {
+	"Research & engineering": "Engineering",
+	"Legal & civic tools": "Legal & civic",
+	"Software & games": "Software & games",
+	"Public web platforms": "Websites",
+	"Teaching & curriculum": "Teaching",
+	"Product concepts": "Concepts"
+};
 
-const availableCategories = computed(() =>
-	otherProjectCategories.filter(category =>
-		otherProjects.some(project => project.category === category && isProjectVisible(project))
-	)
+const groups = computed(() =>
+	otherProjectCategories
+		.map(category => ({
+			category,
+			id: toAnchor(category),
+			projects: otherProjects.filter(project => project.category === category && isProjectVisible(project))
+		}))
+		.filter(group => group.projects.length)
 );
+const selected = computed(() => groups.value.find(group => group.id === route.query.category));
+const visibleGroups = computed(() => (selected.value ? [selected.value] : groups.value));
+const total = computed(() => groups.value.reduce((count, group) => count + group.projects.length, 0));
+const count = computed(() => selected.value?.projects.length ?? total.value);
+
+function filterBy(category?: string) {
+	void router.push({ query: { ...route.query, category } });
+}
 
 onMounted(() => void loadVisibility());
 </script>
@@ -29,102 +43,71 @@ onMounted(() => void loadVisibility());
 	<div class="other-projects-page">
 		<header class="page-intro">
 			<h1>Other projects</h1>
-			<p>
-				A less formal look at my research, software, teaching, and product work. Filter by category to explore.
-			</p>
-			<p class="status-context">
-				Status last reviewed: August 2026. Labels describe development stage, availability, or maintenance.
-			</p>
 		</header>
 
-		<p v-if="isLoading" class="loading-state section-panel" role="status">Loading the current project index…</p>
-
-		<section v-else-if="!hasLoadedVisibility" class="empty-state section-panel" role="alert">
-			<h2>The project index is temporarily unavailable</h2>
+		<p v-if="isLoading" role="status">Loading projects…</p>
+		<div v-else-if="!hasLoadedVisibility" role="alert">
 			<p>{{ errorMessage }}</p>
-			<button class="retry-button" type="button" @click="loadVisibility">Try again</button>
-		</section>
+			<button class="button-primary retry-button" type="button" @click="loadVisibility">Try again</button>
+		</div>
 
-		<nav v-if="hasLoadedVisibility" aria-label="Filter other projects by category" class="filters">
-			<button
-				:aria-pressed="selectedCategory === allCategoriesLabel"
-				class="filter-button"
-				type="button"
-				@click="selectedCategory = allCategoriesLabel"
-			>
-				{{ allCategoriesLabel }}
-			</button>
-			<button
-				v-for="category in availableCategories"
-				:key="category"
-				:aria-pressed="selectedCategory === category"
-				class="filter-button"
-				type="button"
-				@click="selectedCategory = category"
-			>
-				{{ category }}
-			</button>
-		</nav>
+		<template v-else>
+			<nav v-if="total" aria-label="Filter other projects by category" class="filters">
+				<button :aria-pressed="!selected" class="filter-button" type="button" @click="filterBy()">
+					All ({{ total }})
+				</button>
+				<button
+					v-for="group in groups"
+					:key="group.id"
+					:aria-pressed="selected?.id === group.id"
+					class="filter-button"
+					type="button"
+					@click="filterBy(group.id)"
+				>
+					{{ filterLabels[group.category] }} ({{ group.projects.length }})
+				</button>
+			</nav>
 
-		<p v-if="hasLoadedVisibility" class="result-count" aria-live="polite">
-			{{ visibleProjects.length }} {{ visibleProjects.length === 1 ? "project" : "projects" }} shown
-		</p>
-
-		<section
-			v-if="hasLoadedVisibility && visibleProjects.length"
-			class="project-grid"
-			aria-label="Other project cards"
-		>
-			<article v-for="project in visibleProjects" :key="project.slug" class="project-card section-panel">
-				<div class="card-top">
-					<span class="category">{{ project.category }}</span>
-					<span class="status" :class="`status-${project.statusTone}`">{{ project.status }}</span>
-				</div>
-				<div class="card-heading">
-					<h2>{{ project.name }}</h2>
-					<span class="timeframe">{{ project.timeframe }}</span>
-				</div>
-				<p class="summary">{{ project.summary }}</p>
-				<p v-if="project.statusNote" class="status-note">{{ project.statusNote }}</p>
-				<ul class="tag-list" aria-label="Project technologies and topics">
-					<li v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</li>
-				</ul>
-				<div v-if="project.links.length" class="artifact-links">
-					<a v-for="link in project.links" :key="link.href" :href="link.href" rel="noopener" target="_blank">
-						{{ link.label }}
-					</a>
-				</div>
-			</article>
-		</section>
-
-		<section v-else-if="hasLoadedVisibility" class="empty-state section-panel">
-			<h2>No projects in this view</h2>
-			<p>Choose another category to continue browsing.</p>
-		</section>
-
-		<footer class="page-note section-panel">
-			<p>
-				Based on public repositories, released sites, and my professional project record. Related repositories
-				are grouped; routine maintenance and private details are omitted.
+			<p class="result-count" role="status">
+				{{ count }} {{ count === 1 ? "project" : "projects" }} · Status reviewed December 2026
 			</p>
-			<a class="section-link" href="https://github.com/Jacoba1100254352" rel="noopener" target="_blank">
-				Browse the public GitHub profile
-			</a>
-		</footer>
+
+			<section v-for="group in visibleGroups" :key="group.id" :aria-labelledby="group.id">
+				<h2 :id="group.id">{{ group.category }}</h2>
+				<article v-for="project in group.projects" :id="project.slug" :key="project.slug" class="project-card">
+					<div>
+						<h3>{{ project.name }}</h3>
+						<p class="timeframe">{{ project.status }} · {{ project.timeframe }}</p>
+					</div>
+					<div>
+						<p>{{ project.summary }}</p>
+						<p v-if="project.statusNote" class="status-note">{{ project.statusNote }}</p>
+						<div v-if="project.links.length" class="artifact-links">
+							<a
+								v-for="link in project.links"
+								:key="link.href"
+								:href="link.href"
+								:aria-label="`${link.label}: ${project.name}`"
+								>{{ link.label }}</a
+							>
+						</div>
+					</div>
+				</article>
+			</section>
+		</template>
 	</div>
 </template>
 
 <style scoped>
 .other-projects-page {
-	display: flex;
-	flex-direction: column;
-	gap: 1.65rem;
+	display: grid;
+	gap: 1.25rem;
 }
 
 .filters {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.65rem;
+	gap: 0.5rem;
 }
 
 .filter-button {
@@ -135,7 +118,8 @@ onMounted(() => void loadVisibility());
 	cursor: pointer;
 	font-size: 0.88rem;
 	font-weight: 700;
-	padding: 0.58rem 0.9rem;
+	padding: 0.5rem 0.8rem;
+	min-height: 2.75rem;
 }
 
 .filter-button[aria-pressed="true"] {
@@ -144,207 +128,63 @@ onMounted(() => void loadVisibility());
 	color: var(--color-on-accent);
 }
 
-.result-count {
+.result-count,
+.timeframe,
+.status-note {
 	color: var(--color-text-muted);
-	font-size: 0.92rem;
+	font-size: 0.95rem;
 }
 
-.status-context {
-	font-size: 0.9rem;
+.retry-button,
+.timeframe,
+.status-note {
+	margin-top: 0.4rem;
 }
 
-.loading-state {
-	color: var(--color-text-muted);
-	padding: var(--panel-padding);
-}
-
-.retry-button {
-	align-self: flex-start;
-	border: 1px solid var(--color-accent-strong);
-	border-radius: 999px;
-	background: var(--color-accent-strong);
-	color: var(--color-on-accent);
-	cursor: pointer;
-	font: inherit;
-	font-weight: 700;
-	padding: 0.62rem 0.95rem;
-}
-
-.project-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.1rem;
+h2 {
+	font-size: 1.65rem;
+	margin: 0.5rem 0 1rem;
 }
 
 .project-card {
-	display: flex;
-	flex-direction: column;
-	gap: 0.7rem;
-	padding: var(--panel-padding);
+	border-top: 1px solid var(--color-border);
+	display: grid;
+	gap: 1.5rem;
+	grid-template-columns: 1fr 1.7fr;
+	padding: 1.25rem 0;
 }
 
-.card-top,
-.card-heading {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 0.9rem;
-}
-
-.category {
-	color: var(--color-highlight);
-	font-size: 0.74rem;
-	font-weight: 800;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-}
-
-.status {
-	border: 1px solid transparent;
-	border-radius: 999px;
-	font-size: 0.78rem;
-	font-weight: 800;
-	line-height: 1;
-	padding: 0.48rem 0.68rem;
-	white-space: nowrap;
-}
-
-.status-active,
-.status-live {
-	background: #e4f1e8;
-	border-color: #bfd9c7;
-	color: #285b36;
-}
-
-.status-published,
-.status-completed {
-	background: #e8edf3;
-	border-color: #c8d3df;
-	color: #344f68;
-}
-
-.status-preview,
-.status-prototype {
-	background: #f4ebd9;
-	border-color: #dfcba4;
-	color: #745420;
-}
-
-.status-maintained {
-	background: #ece8f4;
-	border-color: #d2c8e2;
-	color: #594875;
-}
-
-@media (prefers-color-scheme: dark) {
-	.status-active,
-	.status-live {
-		background: rgba(110, 190, 135, 0.12);
-		border-color: rgba(110, 190, 135, 0.3);
-		color: #9fd8b0;
-	}
-
-	.status-published,
-	.status-completed {
-		background: rgba(143, 187, 232, 0.12);
-		border-color: rgba(143, 187, 232, 0.3);
-		color: #b9d6f3;
-	}
-
-	.status-preview,
-	.status-prototype {
-		background: rgba(224, 176, 109, 0.12);
-		border-color: rgba(224, 176, 109, 0.3);
-		color: #e8c48f;
-	}
-
-	.status-maintained {
-		background: rgba(180, 160, 220, 0.12);
-		border-color: rgba(180, 160, 220, 0.3);
-		color: #cfc0ec;
-	}
-}
-
-.card-heading h2 {
+.project-card h3 {
 	font-family: var(--font-body);
-	font-size: 1.2rem;
-	line-height: 1.2;
-}
-
-.timeframe {
-	color: var(--color-accent);
-	font-size: 0.86rem;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-.summary,
-.status-note,
-.page-note > p,
-.empty-state p {
-	color: var(--color-text-muted);
-	line-height: 1.7;
-}
-
-.status-note {
-	font-size: 0.92rem;
-}
-
-.tag-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.tag {
-	font-size: 0.8rem;
-	padding: 0.36rem 0.64rem;
+	font-size: 1.16rem;
+	line-height: 1.3;
 }
 
 .artifact-links {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
-	margin-top: auto;
-	padding-top: 0.2rem;
+	gap: 0.25rem 1rem;
+	margin-top: 0.4rem;
 }
 
 .artifact-links a {
 	color: var(--color-accent);
-	font-size: 0.9rem;
-	font-weight: 750;
-	text-decoration: none;
+	font-weight: 650;
+	padding: 0.15rem 0;
 }
 
-.page-note,
-.empty-state {
-	display: flex;
-	flex-direction: column;
-	gap: 0.85rem;
-	padding: var(--panel-padding);
-}
+@media (max-width: 720px) {
+	.filters {
+		gap: 0.375rem;
+	}
 
-.page-note h2,
-.empty-state h2 {
-	font-size: 1.35rem;
-}
+	.filter-button {
+		padding-inline: 0.45rem;
+	}
 
-@media (max-width: 900px) {
-	.project-grid {
+	.project-card {
 		grid-template-columns: 1fr;
-	}
-}
-
-@media (max-width: 640px) {
-	.card-top,
-	.card-heading {
-		align-items: flex-start;
-		flex-direction: column;
-	}
-
-	.status,
-	.timeframe {
-		white-space: normal;
+		gap: 0.6rem;
 	}
 }
 </style>

@@ -22,7 +22,8 @@ describe("other project inventory", () => {
 		expect(linkTargets).toContain("github.com/Jacoba1100254352");
 		expect(linkTargets).toContain("github.com/anderson-webops");
 		expect(linkTargets).toContain("github.com/instruction-material");
-		expect(linkTargets).toContain("github.com/byu-ecen427-classroom");
+		expect(linkTargets).not.toContain("github.com/byu-ecen427-classroom");
+		expect(otherProjects.find(project => project.slug === "ecen-427-http-modules")?.summary).toContain("course");
 	});
 
 	it("keeps Stride public copy bounded to the project record", () => {

@@ -4,7 +4,6 @@ import { useMainStore } from "~/stores";
 
 const store = useMainStore();
 const profile = computed(() => store.userProfile);
-const profileLinks = computed(() => profile.value.profiles.filter(item => item.href !== "/resume"));
 const workingLanguages = computed(() =>
 	profile.value.skills.languagesSpoken.filter(item => !item.includes("(elementary)"))
 );
@@ -28,45 +27,24 @@ function printResume() {
 		<header class="resume-hero">
 			<div class="resume-top">
 				<div class="resume-copy">
-					<p class="eyebrow">Résumé</p>
 					<h1>{{ profile.name }}</h1>
 					<p class="resume-headline">{{ profile.headline }}</p>
 				</div>
 
 				<div class="resume-actions button-row">
-					<a class="button-primary" download href="/resume/jacob-anderson-resume.pdf">Download PDF</a>
-					<button class="button-secondary" type="button" @click="printResume">Print</button>
+					<a class="button-primary" download href="/resume/jacob-anderson-resume.pdf"
+						>Download PDF · 1 page</a
+					>
+					<button class="print-link" type="button" @click="printResume">Print full CV</button>
 				</div>
 			</div>
 
-			<p class="resume-summary">{{ profile.summary }}</p>
-
-			<dl class="resume-contact">
-				<div>
-					<dt class="label">Email</dt>
-					<dd>
-						<a :href="`mailto:${profile.email}`">{{ profile.email }}</a>
-					</dd>
-				</div>
-				<div>
-					<dt class="label">Location</dt>
-					<dd>{{ profile.location }}</dd>
-				</div>
-				<div>
-					<dt class="label">Links</dt>
-					<dd class="resume-links">
-						<a
-							v-for="item in profileLinks"
-							:key="item.href"
-							:href="item.href"
-							rel="noopener"
-							target="_blank"
-						>
-							{{ item.label }}
-						</a>
-					</dd>
-				</div>
-			</dl>
+			<a class="resume-email" :href="`mailto:${profile.email}`">{{ profile.email }}</a>
+			<nav aria-label="Résumé sections" class="resume-links">
+				<a href="#education-heading">Education</a>
+				<a href="#skills-heading">Skills</a>
+				<a href="#additional-heading">Teaching</a>
+			</nav>
 		</header>
 
 		<div class="resume-body">
@@ -153,14 +131,14 @@ function printResume() {
 .resume-page {
 	display: flex;
 	flex-direction: column;
-	gap: 3rem;
+	gap: 1.5rem;
 }
 
 .resume-hero {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
-	padding-bottom: 2rem;
+	gap: 0.75rem;
+	padding-bottom: 1rem;
 	border-bottom: 1px solid var(--color-border);
 }
 
@@ -189,44 +167,33 @@ function printResume() {
 	font-weight: 600;
 }
 
-.resume-summary {
-	color: var(--color-text-muted);
-	font-size: 1.08rem;
-	max-width: 70ch;
-}
-
-.resume-contact {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-	gap: 1rem 2rem;
-	margin: 0;
-}
-
-.resume-contact div {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-	min-width: 0;
-}
-
-.resume-contact dd {
-	margin: 0;
-	color: var(--color-text-muted);
-}
-
+.resume-actions,
 .resume-links {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 1rem;
+	align-items: center;
+	flex-flow: row wrap;
+	gap: 0.25rem 1.25rem;
 }
 
-.resume-contact a {
+.resume-email,
+.resume-links a,
+.print-link {
 	color: var(--color-accent);
 	font-weight: 600;
-	text-decoration: none;
+	width: fit-content;
 }
 
-.resume-contact a:hover {
+.resume-links a,
+.print-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	cursor: pointer;
+}
+
+.print-link:hover,
+.resume-email:hover,
+.resume-links a:hover {
 	text-decoration: underline;
 }
 
@@ -369,7 +336,7 @@ function printResume() {
 
 	.resume-section,
 	.resume-card {
-		margin-bottom: 1rem;
+		margin-bottom: 0.7rem;
 	}
 
 	.resume-card {
@@ -409,6 +376,12 @@ function printResume() {
 
 	.resume-main :deep(.experience-entry) {
 		grid-template-columns: 8.5rem minmax(0, 1fr);
+		padding: 0.45rem 0;
+	}
+
+	.resume-main :deep(.entry-body),
+	.resume-main :deep(.bullet-list) {
+		gap: 0.2rem;
 	}
 
 	.resume-page :deep(.entry-heading h3) {
@@ -432,7 +405,8 @@ function printResume() {
 		content: ", ";
 	}
 
-	.resume-actions {
+	.resume-actions,
+	.resume-links {
 		display: none;
 	}
 }

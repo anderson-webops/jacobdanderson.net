@@ -49,8 +49,12 @@ const groups = {
 
 <template>
 	<div>
-		<RouterLink class="section-link" to="/extra">← Galleries, music &amp; games</RouterLink>
-		<h1>Websites I’ve built</h1>
+		<header class="page-intro">
+			<RouterLink class="section-link back" to="/extra">
+				<span aria-hidden="true">←</span> Galleries, music &amp; games
+			</RouterLink>
+			<h1>Websites I’ve built</h1>
+		</header>
 		<section v-for="(sites, heading) in groups" :key="heading">
 			<h2>{{ heading }}</h2>
 			<ul>
@@ -63,7 +67,15 @@ const groups = {
 </template>
 
 <style scoped>
-h1,
+.back::after {
+	content: none;
+}
+
+h2 {
+	font-size: clamp(1.35rem, 2vw, 1.6rem);
+	line-height: 1.3;
+}
+
 section {
 	margin-top: 1.5rem;
 }

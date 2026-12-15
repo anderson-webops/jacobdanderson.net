@@ -6,9 +6,6 @@ export type OtherProjectCategory =
 	| "Teaching & curriculum"
 	| "Product concepts";
 
-export type OtherProjectStatusTone =
-	"active" | "completed" | "live" | "maintained" | "preview" | "prototype" | "published";
-
 export interface OtherProjectLink {
 	href: string;
 	label: string;
@@ -22,9 +19,7 @@ export interface OtherProject {
 	slug: string;
 	status: string;
 	statusNote: string;
-	statusTone: OtherProjectStatusTone;
 	summary: string;
-	tags: string[];
 	timeframe: string;
 }
 
@@ -44,14 +39,12 @@ export const otherProjects: OtherProject[] = [
 		category: "Research & engineering",
 		timeframe: "2024 – 2025",
 		status: "Published",
-		statusTone: "published",
 		statusNote: "",
 		summary:
-			"I co-authored the ISCAS 2025 paper on OSCRE, an open-source framework for studying radiation effects on circuits, and contributed simulation workflows and documentation.",
-		tags: ["Circuit simulation", "Ngspice", "Research tooling"],
+			"I co-authored the ISCAS 2025 paper on OSCRE and built Ngspice workflows to simulate radiation effects in analog circuits.",
 		links: [
 			{ label: "Repository", href: "https://github.com/Jacoba1100254352/OSCRE" },
-			{ label: "Publication", href: "https://doi.org/10.1109/ISCAS56072.2025.11043386" }
+			{ label: "IEEE paper", href: "https://doi.org/10.1109/ISCAS56072.2025.11043386" }
 		],
 		defaultVisible: true
 	},
@@ -61,11 +54,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Research & engineering",
 		timeframe: "2024",
 		status: "Completed",
-		statusTone: "completed",
 		statusNote: "",
 		summary:
-			"A BYU capstone demo for Epiroc that brought temperature and pressure readings from industrial drill hardware into a monitoring interface using Bluetooth Low Energy.",
-		tags: ["BLE", "Telemetry", "Embedded systems"],
+			"I integrated temperature and pressure sensors into a working Bluetooth Low Energy demo for Epiroc’s review.",
 		links: [],
 		defaultVisible: true
 	},
@@ -75,11 +66,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Research & engineering",
 		timeframe: "2022 – 2024",
 		status: "Completed",
-		statusTone: "completed",
 		statusNote: "Research prototype, not a clinical product.",
 		summary:
-			"Hardware, calibration, and data-analysis tools for non-invasive glucose-monitoring research at BYU. My work connected sensing hardware with MATLAB and Python processing pipelines.",
-		tags: ["Sensors", "MATLAB", "Python"],
+			"I integrated sensors and built MATLAB and Python tools to compare lab measurements from a non-invasive glucose-monitoring prototype.",
 		links: [{ label: "Calibration tooling", href: "https://github.com/Jacoba1100254352/Calibration-Programs" }],
 		defaultVisible: true
 	},
@@ -88,12 +77,9 @@ export const otherProjects: OtherProject[] = [
 		name: "GraphSketcher for Windows and Linux",
 		category: "Research & engineering",
 		timeframe: "2026 – Present",
-		status: "Early preview",
-		statusTone: "preview",
-		statusNote: "Some features from the original app are still being brought over.",
-		summary:
-			"Windows and Linux versions of GraphSketcher, an app for drawing and adjusting graphs directly. Rebuilt with a shared C# core and Avalonia interface.",
-		tags: ["C#", "Avalonia", "Data visualization"],
+		status: "Preview",
+		statusNote: "Some original features are unavailable.",
+		summary: "I rebuilt a graph-drawing app for Windows and Linux with a shared C# core and Avalonia interface.",
 		links: [
 			{ label: "Windows", href: "https://github.com/Jacoba1100254352/GraphSketcher.Windows" },
 			{ label: "Linux", href: "https://github.com/Jacoba1100254352/GraphSketcher.Linux" }
@@ -106,11 +92,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Research & engineering",
 		timeframe: "2025 – Present",
 		status: "Maintained",
-		statusTone: "maintained",
 		statusNote: "",
-		summary:
-			"A Python package for generating audio from musical notes. It brings earlier PySynth engines together, supports MIDI and ABC input, and updates compatibility with Python.",
-		tags: ["Python", "Audio", "Packaging"],
+		summary: "I unified Python sound engines in a package that turns MIDI and ABC notation into audio.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/PySynth-Unified" }],
 		defaultVisible: true
 	},
@@ -120,18 +103,10 @@ export const otherProjects: OtherProject[] = [
 		category: "Research & engineering",
 		timeframe: "2025",
 		status: "Completed",
-		statusTone: "completed",
-		statusNote: "Coursework, not a production security product.",
+		statusNote: "",
 		summary:
-			"Computer-security coursework implementing Apache modules in C. The modules set HTTP headers and log selected request characteristics in a classroom server environment.",
-		tags: ["C", "Apache", "Web security"],
-		links: [
-			{ label: "Headers module", href: "https://github.com/byu-ecen427-classroom/mod_http_headers" },
-			{
-				label: "Fingerprint module",
-				href: "https://github.com/byu-ecen427-classroom/mod_http_fingerprint_log"
-			}
-		],
+			"I wrote two Apache modules in C to set HTTP headers and log request characteristics for a computer security course.",
+		links: [],
 		defaultVisible: true
 	},
 	{
@@ -139,12 +114,9 @@ export const otherProjects: OtherProject[] = [
 		name: "Computer Architecture Course Companion",
 		category: "Research & engineering",
 		timeframe: "2026",
-		status: "In progress",
-		statusTone: "active",
-		statusNote: "Draft study material.",
-		summary:
-			"A study guide developed alongside Georgia Tech advanced computer architecture coursework, organizing technical explanations and course notes for review and reference.",
-		tags: ["Computer architecture", "LaTeX", "Technical writing"],
+		status: "Draft",
+		statusNote: "",
+		summary: "I wrote a study guide in LaTeX for Georgia Tech’s advanced computer architecture course.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/ECE-6100-textbook" }],
 		defaultVisible: true
 	},
@@ -153,12 +125,10 @@ export const otherProjects: OtherProject[] = [
 		name: "ScopeCraft",
 		category: "Legal & civic tools",
 		timeframe: "2026 – Present",
-		status: "Released",
-		statusTone: "live",
+		status: "Live",
 		statusNote: "Educational practice, not legal advice.",
 		summary:
-			"A patent-claim drafting game that takes learners from an invention disclosure through drafting, examination, and amendment, with feedback on claim structure and design-around risks.",
-		tags: ["Legal education", "Patent drafting", "React"],
+			"I built a game where learners draft patent claims, respond to examination and test how easily a design could sidestep a claim.",
 		links: [
 			{ label: "Open ScopeCraft", href: "https://patentpractice.jacobdanderson.net" },
 			{ label: "Repository", href: "https://github.com/Jacoba1100254352/patentpractice.jacobdanderson.net" }
@@ -171,12 +141,12 @@ export const otherProjects: OtherProject[] = [
 		category: "Legal & civic tools",
 		timeframe: "2026",
 		status: "Prototype",
-		statusTone: "prototype",
-		statusNote: "Playable browser prototype.",
-		summary:
-			"A competitive card game for learning Civil Procedure. Includes guided play, a teaching mode, doctrine checks, and printable cards for classroom use.",
-		tags: ["Legal education", "Game design", "JavaScript"],
-		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/Civ-Pro-Game" }],
+		statusNote: "",
+		summary: "I built a Civil Procedure card game with guided play, doctrine checks and printable classroom cards.",
+		links: [
+			{ label: "Play", href: "https://civpro.jacobdanderson.net/" },
+			{ label: "Repository", href: "https://github.com/anderson-webops/civpro.jacobdanderson.net" }
+		],
 		defaultVisible: true
 	},
 	{
@@ -185,11 +155,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Legal & civic tools",
 		timeframe: "2026 – Present",
 		status: "Active research",
-		statusTone: "active",
 		statusNote: "Synthetic model comparisons, not forecasts of real legislative outcomes.",
-		summary:
-			"A Java research simulator comparing legislative rules under the same simulated conditions, to study how combinations of institutional choices affect modeled outcomes.",
-		tags: ["Java", "Simulation", "Institutional design"],
+		summary: "I built a Java simulator that compares legislative rules under identical starting conditions.",
 		links: [
 			{
 				label: "Repository",
@@ -204,11 +171,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Legal & civic tools",
 		timeframe: "2026 – Present",
 		status: "Active research",
-		statusTone: "active",
 		statusNote: "Comparative research model, not a policy forecast.",
 		summary:
-			"A Java research model comparing constitutional-review systems. It explores tradeoffs in access, cost, compliance, rights protection, and where decisions can be blocked.",
-		tags: ["Java", "Constitutional design", "Reproducible research"],
+			"I modeled how constitutional review systems differ in cost, access, compliance and protection of rights.",
 		links: [
 			{
 				label: "Repository",
@@ -223,11 +188,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Legal & civic tools",
 		timeframe: "2026 – Present",
 		status: "Active research",
-		statusTone: "active",
 		statusNote: "Research model; results depend on its assumptions and validation.",
 		summary:
-			"A research simulator examining lobbying, campaign finance, and regulatory capture, including how proposed reforms affect modeled legislative and administrative decisions under different assumptions.",
-		tags: ["Java", "Public policy", "Calibration"],
+			"I modeled how changes to lobbying and campaign finance rules affect legislative and regulatory decisions.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/lobby-capture-simulator" }],
 		defaultVisible: true
 	},
@@ -236,12 +199,10 @@ export const otherProjects: OtherProject[] = [
 		name: "Ballot Clarity",
 		category: "Legal & civic tools",
 		timeframe: "2026 – Present",
-		status: "Early version",
-		statusTone: "prototype",
+		status: "Live",
 		statusNote: "Fulton County is the first reviewed launch jurisdiction.",
 		summary:
-			"A nonpartisan site helping residents find representatives and official election resources by address, with local guides that identify the sources behind their information.",
-		tags: ["Civic information", "Nuxt", "Source review"],
+			"I built an address lookup for representatives and official election resources, with local guides that cite their sources.",
 		links: [
 			{ label: "Live site", href: "https://ballotclarity.org" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/ballotclarity.org" }
@@ -254,11 +215,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Legal & civic tools",
 		timeframe: "2025 – Present",
 		status: "Live",
-		statusTone: "live",
 		statusNote: "",
-		summary:
-			"A public-interest site for examining scientific claims and their supporting evidence, distinguishing broad agreement from active debate, weak evidence, and misleading headlines.",
-		tags: ["Evidence literacy", "Science communication", "Nuxt"],
+		summary: "I built a site that compares scientific claims with the evidence for consensus or ongoing debate.",
 		links: [
 			{ label: "Live site", href: "https://isthereconsensus.org" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/isthereconsensus.org" }
@@ -271,11 +229,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Software & games",
 		timeframe: "2025 – Present",
 		status: "Maintained",
-		statusTone: "maintained",
 		statusNote: "Comparisons apply to the tested strategies and rules.",
 		summary:
-			"A Java simulator comparing Incan Gold strategies across player counts. Repeated trials, shared random seeds, and confidence intervals help separate performance differences from chance.",
-		tags: ["Java", "Monte Carlo simulation", "Game strategy"],
+			"I ran repeated Java simulations with shared random seeds to compare strategies and confidence intervals across player counts.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/Incan-Gold-Strategy-Tester" }],
 		defaultVisible: true
 	},
@@ -285,11 +241,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Software & games",
 		timeframe: "2018 – Present",
 		status: "Playable",
-		statusTone: "maintained",
 		statusNote: "",
 		summary:
-			"Java and C++ versions of the Zilch dice game, with a visual interface, configurable rules, optional stealing, and experiments comparing computer-player strategies.",
-		tags: ["Java", "C++", "LibGDX"],
+			"I built Java and C++ dice games with configurable rules and a trainer for testing different strategies.",
 		links: [
 			{ label: "Zilch Basic", href: "https://github.com/Jacoba1100254352/Zilch-Basic" },
 			{ label: "Original C++ game", href: "https://github.com/Jacoba1100254352/Zilch" },
@@ -306,11 +260,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Software & games",
 		timeframe: "2026",
 		status: "Playable",
-		statusTone: "maintained",
 		statusNote: "",
-		summary:
-			"A native macOS Boggle game built in Swift, with a word-validation system and a desktop interface refined through repeated gameplay and visual checks.",
-		tags: ["Swift", "macOS", "Game development"],
+		summary: "I built a native Swift word game for macOS with automatic word validation.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/Boggle" }],
 		defaultVisible: true
 	},
@@ -319,26 +270,21 @@ export const otherProjects: OtherProject[] = [
 		name: "CoFoundry",
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
-		status: "Early version",
-		statusTone: "prototype",
-		statusNote: "Prototype; some workflows use demonstration data.",
+		status: "Prototype",
+		statusNote: "Some workflows use demonstration data.",
 		summary:
-			"A platform concept for matching founders and collaborators, then helping teams organize a venture through shared workspaces, proposals, agreements, and team decisions.",
-		tags: ["Nuxt", "Product design", "Supabase-ready"],
+			"I prototyped a workspace where founders can find collaborators, propose agreements and make team decisions.",
 		links: [{ label: "Live prototype", href: "https://cofoundry.jacobdanderson.net" }],
 		defaultVisible: true
 	},
 	{
 		slug: "np-service-request",
-		name: "NP Service Request",
+		name: "North Point Ward Service Board",
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
 		status: "Public beta",
-		statusTone: "live",
 		statusNote: "",
-		summary:
-			"A community board for requesting services, borrowing and lending items, and finding local resources. Members can browse nearby requests and reply to one another.",
-		tags: ["Community platform", "Nuxt", "Express"],
+		summary: "I built a neighborhood board for requesting help, lending items and responding to nearby requests.",
 		links: [
 			{ label: "Live site", href: "https://np-servicerequest.org" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/np-servicerequest.org" }
@@ -350,12 +296,9 @@ export const otherProjects: OtherProject[] = [
 		name: "Operation Opportunity",
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
-		status: "Pilot",
-		statusTone: "prototype",
-		statusNote: "Limited pilot, not a broadly launched service.",
-		summary:
-			"A volunteer tutoring platform that helps organizers approve tutors, assign participants, and coordinate lessons, with separate tools for tutors, participants, and administrators.",
-		tags: ["Vue", "MongoDB", "Volunteer coordination"],
+		status: "Limited pilot",
+		statusNote: "",
+		summary: "I built tools for approving volunteer tutors, matching them with students and coordinating lessons.",
 		links: [
 			{ label: "Project site", href: "https://operationopportunity.jacobdanderson.net" },
 			{
@@ -371,11 +314,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
 		status: "Live",
-		statusTone: "live",
 		statusNote: "",
-		summary:
-			"A comics and world-building site for exploring the Retroverse through stories, characters, and artwork, with tools for its owner to publish and manage content.",
-		tags: ["Vue", "MongoDB", "Content management"],
+		summary: "I built a site where the creator can publish stories, characters and artwork from the Retroverse.",
 		links: [
 			{ label: "Live site", href: "https://retrozetrocomics.com" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/retrozetrocomics.com" }
@@ -387,12 +327,9 @@ export const otherProjects: OtherProject[] = [
 		name: "Agroindustria Torca",
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
-		status: "Live catalog",
-		statusTone: "live",
+		status: "Live",
 		statusNote: "Online ordering is not enabled.",
-		summary:
-			"A Spanish-language agricultural product catalog where visitors can browse items, plan a visit, and ask about availability through WhatsApp before contacting the business.",
-		tags: ["Vue", "Product catalog", "Spanish"],
+		summary: "I built a Spanish-language agricultural catalog with product inquiries through WhatsApp.",
 		links: [{ label: "Live site", href: "https://agroindustriatorca.com" }],
 		defaultVisible: true
 	},
@@ -402,11 +339,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
 		status: "Live",
-		statusTone: "live",
 		statusNote: "",
-		summary:
-			"A violin-studio website with lesson information and an inquiry form, designed for accessible browsing and straightforward content updates by the studio owner without coding.",
-		tags: ["Nuxt", "Accessibility", "Client website"],
+		summary: "I built an accessible lesson inquiry form and a studio site the owner can update directly.",
 		links: [
 			{ label: "Live site", href: "https://mariettaviolinwithcarla.com" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/mariettaviolinwithcarla.com" }
@@ -419,11 +353,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Public web platforms",
 		timeframe: "2025 – Present",
 		status: "Live",
-		statusTone: "live",
 		statusNote: "",
-		summary:
-			"A public-history website presenting information about the Restoration and providing a contact form for visitors.",
-		tags: ["Vue", "Public history", "Web operations"],
+		summary: "I built a public history site with articles about the Restoration and a contact form.",
 		links: [
 			{ label: "Live site", href: "https://therestoration.jacobdanderson.net" },
 			{
@@ -439,11 +370,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Public web platforms",
 		timeframe: "2023 – Present",
 		status: "Live",
-		statusTone: "live",
 		statusNote: "",
-		summary:
-			"This portfolio brings together my professional experience, research, projects, and teaching, with a downloadable résumé and accessibility checks to support clear, reliable browsing.",
-		tags: ["Vue", "Vite SSG", "Portfolio"],
+		summary: "I built this Vue portfolio with a printable résumé, project index and media galleries.",
 		links: [
 			{ label: "Home", href: "https://jacobdanderson.net" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/jacobdanderson.net" }
@@ -456,11 +384,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Public web platforms",
 		timeframe: "2024 – Present",
 		status: "Maintained",
-		statusTone: "maintained",
 		statusNote: "",
-		summary:
-			"A reusable Nuxt and Express starting point for web projects, bringing together development tools, validation scripts, deployment conventions, and security-conscious defaults in one workspace.",
-		tags: ["Nuxt", "Express", "Developer tooling"],
+		summary: "I created a reusable Nuxt and Express starter with validation scripts and deployment defaults.",
 		links: [{ label: "Repository", href: "https://github.com/anderson-webops/vitesse-nuxt-template" }],
 		defaultVisible: true
 	},
@@ -470,11 +395,8 @@ export const otherProjects: OtherProject[] = [
 		category: "Teaching & curriculum",
 		timeframe: "2025 – Present",
 		status: "Active",
-		statusTone: "active",
 		statusNote: "",
-		summary:
-			"My private teaching site and course platform for programming, STEM, math, and Spanish lessons, bringing together lesson information, scheduling, curriculum, and student projects.",
-		tags: ["Teaching", "Vue", "Curriculum"],
+		summary: "I built a scheduling and course platform for my programming, STEM, math and Spanish lessons.",
 		links: [
 			{ label: "Teaching site", href: "https://classes.jacobdanderson.net" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/classes.jacobdanderson.net" }
@@ -487,11 +409,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Teaching & curriculum",
 		timeframe: "2025 – Present",
 		status: "Active",
-		statusTone: "active",
 		statusNote: "",
 		summary:
-			"A shared public library of programming and systems course materials, covering Python, Java, C, C++, web development, security, algorithms, AI, and game development.",
-		tags: ["Curriculum", "Programming", "Open course materials"],
+			"I published programming lessons covering Python, Java, C, C++, web development, security, algorithms, AI and game design.",
 		links: [
 			{ label: "GitHub organization", href: "https://github.com/instruction-material" },
 			{
@@ -507,11 +427,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Teaching & curriculum",
 		timeframe: "2026 – Present",
 		status: "Live",
-		statusTone: "live",
 		statusNote: "",
 		summary:
-			"Computer-science and math classrooms for grade-school learners, with public course browsing, a browser-based Python editor, classroom games, and graphing tools to support hands-on practice.",
-		tags: ["K-12 education", "Browser IDE", "Graphing"],
+			"I built a browser-based Python editor, games and graphing tools for grade-school computer science and math classes.",
 		links: [
 			{ label: "Teaching home", href: "https://avasan.org" },
 			{ label: "Computer science", href: "https://cs.avasan.org" },
@@ -523,13 +441,11 @@ export const otherProjects: OtherProject[] = [
 		slug: "audiot",
 		name: "AudioT Technical Operations",
 		category: "Product concepts",
-		timeframe: "2025 – Present",
+		timeframe: "2026 – Present, 2020",
 		status: "Active",
-		statusTone: "active",
-		statusNote: "Technical operations role: 2020 and 2026–present; project dates shown separately.",
+		statusNote: "",
 		summary:
-			"Technical support for an audio-recording venture, including capture devices, transcription, data synchronization, website migration, and field operations that connect recordings with the software workflow.",
-		tags: ["Audio systems", "Operations", "Web migration"],
+			"I connected field recording devices to transcription and data synchronization workflows and helped migrate the website.",
 		links: [{ label: "AudioT", href: "https://audiot.ai" }],
 		defaultVisible: true
 	},
@@ -539,11 +455,9 @@ export const otherProjects: OtherProject[] = [
 		category: "Product concepts",
 		timeframe: "2025 – 2026",
 		status: "Prototype",
-		statusTone: "prototype",
-		statusNote: "Prototype-stage concept, not a deployed emergency service.",
+		statusNote: "Not a deployed emergency service.",
 		summary:
-			"A rental-based backcountry safety device concept for emergency and non-emergency alerts, location reporting, family coordination, and responder support, developed through product architecture and prototyping.",
-		tags: ["Satellite communication", "Product architecture", "Safety"],
+			"I co-founded Stride and led the design of a backcountry device prototype for location reports and emergency alerts.",
 		links: [
 			{ label: "Project site", href: "https://stridewithus.co" },
 			{

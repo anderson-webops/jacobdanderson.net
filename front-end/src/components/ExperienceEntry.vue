@@ -6,15 +6,14 @@ const props = withDefaults(
 	defineProps<{
 		item: ExperienceRecord;
 		compact?: boolean;
-		reference?: boolean;
 		collapsible?: boolean;
 		open?: boolean;
 	}>(),
-	{ compact: false, reference: false, collapsible: false, open: false }
+	{ compact: false, collapsible: false, open: false }
 );
 
 const place = computed(() => props.item.location || props.item.workFormat);
-const showSummary = computed(() => props.collapsible || props.reference || !props.item.highlights.length);
+const showSummary = computed(() => props.collapsible || !props.item.highlights.length);
 </script>
 
 <template>
@@ -32,6 +31,7 @@ const showSummary = computed(() => props.collapsible || props.reference || !prop
 			<details v-if="collapsible && item.highlights.length" class="disclosure" :open="open">
 				<summary tabindex="0">
 					<span class="when-closed">Show highlights</span><span class="when-open">Hide highlights</span>
+					<span class="visually-hidden"> for {{ item.title }} at {{ item.organization }}</span>
 				</summary>
 				<ul class="bullet-list">
 					<li v-for="highlight in item.highlights" :key="highlight">{{ highlight }}</li>

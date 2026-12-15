@@ -85,8 +85,9 @@ export const createApp = ViteSSG(
 	{
 		routes: setupLayouts(appRoutes),
 		base: import.meta.env.BASE_URL,
-		scrollBehavior(to, _from, savedPosition) {
+		scrollBehavior(to, from, savedPosition) {
 			if (savedPosition) return savedPosition;
+			if (to.path === from.path && !to.hash && to.query.category !== from.query.category) return false;
 			// Offset clears the sticky header.
 			if (to.hash) return { el: to.hash, top: 88 };
 

@@ -85,7 +85,6 @@ describe("useMainStore", () => {
 			preview: "A new toolkit.",
 			timeframe: "2025",
 			description: "Placeholder project to verify getter reactivity.",
-			role: "Test entry",
 			results: ["Smoke-test entry for featuredProjects"],
 			links: []
 		});
@@ -99,10 +98,10 @@ describe("useMainStore", () => {
 		const currentRole = store.userProfile.experience[0]!;
 		expect(currentRole.progression).toContain("Summer Intern");
 		expect(currentRole.highlights.join(" ")).not.toContain("Summer Intern");
-		expect(store.userProfile.projects[0]!.results[0]).toMatch(/co-authored/i);
+		expect(store.userProfile.projects[0]!.description).toMatch(/co-authored/i);
 		expect(
 			store.userProfile.projects.find(project => project.shortName === "Stride device concept")?.description
-		).toContain("concept");
+		).toContain("prototype");
 	});
 
 	it("keeps all programming and framework skills in explicit groups", () => {

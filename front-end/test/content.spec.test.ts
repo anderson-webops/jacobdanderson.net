@@ -1,6 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter } from "vue-router";
 import ProjectVisibilityControls from "../src/components/ProjectVisibilityControls.vue";
 import About from "../src/pages/about.vue";
 import Classes from "../src/pages/classes.vue";
@@ -42,7 +43,9 @@ describe("focused public content", () => {
 		expect(wrapper.text()).toContain("Expected May 2027");
 		expect(wrapper.text()).not.toContain("Start here");
 		expect(wrapper.findAll(".experience-entry")).toHaveLength(0);
-		expect(wrapper.findAll(".glance dl > div")).toHaveLength(3);
+		expect(wrapper.find(".glance").exists()).toBe(false);
+		expect(wrapper.get(".hero .firm").text()).toContain("Meunier Carlin & Curfman");
+		expect(wrapper.findAll(".feature-card h3 a")).toHaveLength(2);
 		expect(wrapper.findAll(".feature-card")).toHaveLength(2);
 		expect(wrapper.get(".feature-card a").attributes("href")).toBe("/projects#oscre-circuit-simulation");
 		wrapper.unmount();
@@ -77,6 +80,13 @@ describe("focused public content", () => {
 
 	it("gives each selected project a stable anchor for deep links", () => {
 		const wrapper = mount(Projects, { global });
+		expect(wrapper.get(".page-intro a").attributes("href")).toBe("/other-projects");
+		expect(wrapper.get(".description").text()).toMatch(/co-authored/i);
+		expect(wrapper.findAll(".description")[1]!.text()).toContain("Epiroc");
+		for (const card of wrapper.findAll(".project-card")) {
+			expect(card.get("summary").text()).toContain(card.get("h2").text());
+			expect(card.find("details .description").exists()).toBe(false);
+		}
 		expect(wrapper.findAll(".project-card").map(card => card.attributes("id"))).toEqual([
 			"oscre-circuit-simulation",
 			"industrial-drill-monitoring",
@@ -88,6 +98,11 @@ describe("focused public content", () => {
 
 	it("keeps elementary language proficiency separate from working proficiency", () => {
 		const wrapper = mount(Resume, { global });
+		expect(wrapper.get("[download]").text()).toContain("1 page");
+		expect(wrapper.get(".print-link").text()).toBe("Print full CV");
+		const jumps = wrapper.findAll(".resume-links a");
+		expect(jumps).toHaveLength(3);
+		for (const jump of jumps) expect(wrapper.find(jump.attributes("href")!).exists()).toBe(true);
 		expect(wrapper.get(".working-languages").text()).toContain("Spanish (professional working)");
 		expect(wrapper.get(".working-languages").text()).not.toContain("elementary");
 		expect(wrapper.get(".elementary-languages").text()).toBe("French (elementary), Russian (elementary)");
@@ -105,7 +120,9 @@ describe("focused public content", () => {
 		]) {
 			expect(wrapper.text()).toContain(phrase);
 		}
-		expect(wrapper.findAll("ol li")).toHaveLength(3);
+		expect(wrapper.text().indexOf("$40")).toBeLessThan(wrapper.text().indexOf("Schedule a class"));
+		expect(wrapper.get(".button-primary").attributes("href")).toBe("https://classes.jacobdanderson.net/signup/");
+		expect(wrapper.get(".button-secondary").attributes("href")).toBe("mailto:classes@jacobdanderson.net");
 		wrapper.unmount();
 	});
 
@@ -127,7 +144,12 @@ describe("visibility page states", () => {
 				.mockResolvedValueOnce(new Response("{}", { status: 503 }))
 				.mockResolvedValueOnce(new Response(JSON.stringify({ items: [{ slug: "oscre", visible: false }] })))
 		);
-		const wrapper = mount(OtherProjects, { global });
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [{ path: "/other-projects", component: OtherProjects }]
+		});
+		await router.push("/other-projects?category=unknown");
+		const wrapper = mount(OtherProjects, { global: { plugins: [router] } });
 		await flushPromises();
 		expect(wrapper.findAll(".project-card")).toHaveLength(0);
 		expect(wrapper.get('[role="alert"]').text()).toContain("Please try again");
@@ -135,11 +157,20 @@ describe("visibility page states", () => {
 		await flushPromises();
 		expect(wrapper.findAll(".project-card")).toHaveLength(30);
 		expect(wrapper.findAll(".project-card").some(card => card.text().includes("OSCRE"))).toBe(false);
+		expect(wrapper.findAll("section h2")).toHaveLength(6);
 		await wrapper
 			.findAll(".filter-button")
-			.find(button => button.text() === "Software & games")!
+			.find(button => button.text() === "Software & games (3)")!
 			.trigger("click");
+		await flushPromises();
+		expect(router.currentRoute.value.query.category).toBe("software-games");
 		expect(wrapper.findAll(".project-card")).toHaveLength(3);
+		await router.push("/other-projects?category=research-engineering");
+		expect(wrapper.findAll(".project-card")).toHaveLength(6);
+		expect(wrapper.find("#oscre").exists()).toBe(false);
+		router.back();
+		await flushPromises();
+		expect(wrapper.get("section h2").text()).toBe("Software & games");
 		wrapper.unmount();
 	});
 

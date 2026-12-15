@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
+const menuToggle = ref<HTMLButtonElement>();
 const isExpanded = ref(false);
 const route = useRoute();
 
@@ -27,16 +28,29 @@ function closeMenu() {
 	isExpanded.value = false;
 }
 
+function exitMenu() {
+	if (!isExpanded.value) return;
+	closeMenu();
+	menuToggle.value?.focus();
+}
+
+function handleFocusOut(event: FocusEvent) {
+	const header = event.currentTarget as HTMLElement;
+	if (!header.contains(event.relatedTarget as Node | null)) closeMenu();
+}
+
 watch(
 	() => route.path,
 	() => {
 		closeMenu();
-	}
+		document.getElementById("main-content")?.focus({ preventScroll: true });
+	},
+	{ flush: "post" }
 );
 </script>
 
 <template>
-	<header class="site-header" @keydown.esc="closeMenu">
+	<header class="site-header" @keydown.esc="exitMenu" @focusout="handleFocusOut">
 		<div class="shell">
 			<nav aria-label="Primary" class="nav">
 				<RouterLink class="brand" to="/" @click="closeMenu">
@@ -51,6 +65,7 @@ watch(
 				</RouterLink>
 
 				<button
+					ref="menuToggle"
 					:aria-expanded="isExpanded"
 					aria-controls="primary-nav"
 					aria-label="Toggle navigation"
@@ -257,6 +272,8 @@ watch(
 		display: none;
 		position: absolute;
 		top: calc(100% + 0.5rem);
+		max-height: calc(100dvh - 5rem);
+		overflow-y: auto;
 		left: 0;
 		right: 0;
 		flex-direction: column;

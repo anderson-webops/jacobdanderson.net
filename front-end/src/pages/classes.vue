@@ -1,10 +1,4 @@
 <script lang="ts" setup>
-import { computed } from "vue";
-import { useMainStore } from "~/stores";
-
-const store = useMainStore();
-const profile = computed(() => store.userProfile);
-
 const subjects = ["Programming", "Web development", "Game design", "Embedded systems", "Circuits", "Math", "Spanish"];
 </script>
 
@@ -12,25 +6,13 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 	<div class="classes-page">
 		<section class="hero">
 			<div class="hero-copy">
-				<p class="eyebrow">Classes with Jacob</p>
-				<h1>Programming, STEM, math & Spanish lessons</h1>
+				<h1>Private lessons</h1>
 				<p>
-					One-on-one lessons for students from grade school through adulthood, built around schoolwork,
-					personal projects, and practical skills.
+					One-on-one programming, math, science and Spanish lessons for students from grade school through
+					adulthood.
 				</p>
-				<ul class="tag-list" aria-label="Subjects">
-					<li v-for="subject in subjects" :key="subject" class="tag">{{ subject }}</li>
-				</ul>
-				<div class="button-row">
-					<a class="button-primary" href="https://classes.jacobdanderson.net" rel="noopener" target="_blank">
-						Lesson details and scheduling
-					</a>
-					<a class="button-secondary" :href="`mailto:${profile.email}`">Ask a question</a>
-				</div>
 			</div>
-
 			<div class="rate-card">
-				<span class="label">Standard lesson</span>
 				<p class="price">
 					<span class="amount">$40</span>
 					<span class="details">per 50-minute lesson</span>
@@ -40,37 +22,22 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 					<li>Pay only for completed classes. Missed or canceled sessions are not billed.</li>
 				</ul>
 			</div>
-		</section>
-
-		<section class="steps-section" aria-labelledby="steps-heading">
-			<div class="section-head">
-				<h2 id="steps-heading">Getting started</h2>
+			<div class="lesson-links">
+				<div class="button-row">
+					<a class="button-primary" href="https://classes.jacobdanderson.net/signup/">Schedule a class</a>
+					<a class="button-secondary" href="mailto:classes@jacobdanderson.net">Ask a question</a>
+				</div>
+				<p>For lesson inquiries, include your goals and availability.</p>
+				<ul class="tag-list" aria-label="Subjects">
+					<li v-for="subject in subjects" :key="subject" class="tag">{{ subject }}</li>
+				</ul>
+				<a class="section-link" href="https://classes.jacobdanderson.net/">Explore subjects</a>
 			</div>
-			<ol class="steps">
-				<li>
-					<h3>Reach out</h3>
-					<p>
-						Email <a :href="`mailto:${profile.email}`">{{ profile.email }}</a>.
-					</p>
-				</li>
-				<li>
-					<h3>Share goals</h3>
-					<p>The student’s goals, experience level, and schedule preferences.</p>
-				</li>
-				<li>
-					<h3>Meet briefly</h3>
-					<p>A short consultation before the first weekly lesson.</p>
-				</li>
-			</ol>
 		</section>
 
 		<section class="format" aria-labelledby="format-heading">
 			<h2 id="format-heading">How lessons work</h2>
-			<p>
-				Weekly 50-minute sessions built around current goals, with projects or review between meetings when
-				useful and specific feedback after each session. The aim is independent problem-solving that keeps going
-				between lessons.
-			</p>
+			<p>We meet weekly for 50 minutes. I give feedback after each lesson and suggest practice when useful.</p>
 		</section>
 	</div>
 </template>
@@ -85,7 +52,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 .hero {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-	gap: 3rem;
+	gap: 1.5rem 3rem;
 	align-items: start;
 }
 
@@ -100,14 +67,27 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 	line-height: 1.08;
 }
 
-.hero-copy > p:not(.eyebrow) {
+.hero-copy > p {
 	color: var(--color-text-muted);
 	font-size: 1.125rem;
 	max-width: 54ch;
 }
 
-.hero-copy .button-row {
-	margin-top: 0.5rem;
+.lesson-links {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+
+.lesson-links p {
+	color: var(--color-text-muted);
+}
+
+@media (min-width: 861px) {
+	.rate-card {
+		grid-column: 2;
+		grid-row: 1 / 3;
+	}
 }
 
 .rate-card {
@@ -153,55 +133,6 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 	list-style: none;
 }
 
-.steps-section {
-	display: flex;
-	flex-direction: column;
-	gap: 1.5rem;
-}
-
-.steps {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 1.5rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	counter-reset: step;
-}
-
-.steps li {
-	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
-	counter-increment: step;
-}
-
-.steps li::before {
-	content: counter(step);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 2rem;
-	height: 2rem;
-	margin-bottom: 0.4rem;
-	border-radius: 50%;
-	background: var(--color-accent-soft);
-	color: var(--color-accent);
-	font-weight: 700;
-}
-
-.steps h3 {
-	font-size: 1.1rem;
-}
-
-.steps p {
-	color: var(--color-text-muted);
-}
-
-.steps a {
-	color: var(--color-accent);
-}
-
 .format {
 	display: flex;
 	flex-direction: column;
@@ -221,8 +152,11 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 }
 
 @media (max-width: 860px) {
-	.hero,
-	.steps {
+	.lesson-links {
+		justify-items: stretch;
+	}
+
+	.hero {
 		grid-template-columns: 1fr;
 	}
 }

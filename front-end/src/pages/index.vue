@@ -9,29 +9,22 @@ const store = useMainStore();
 const profile = computed(() => store.userProfile);
 const featuredProjects = computed(() => store.featuredProjects);
 const currentRole = computed(() => profile.value.experience.find(item => item.category === "patent")!);
-const linkedinProfile = computed(() => profile.value.profiles.find(item => item.label === "LinkedIn")!);
-const githubProfile = computed(() => profile.value.profiles.find(item => item.label === "GitHub")!);
 </script>
 
 <template>
 	<div class="landing">
 		<section class="hero">
 			<div class="hero-copy">
-				<p class="hero-name">{{ profile.name }}</p>
 				<h1>{{ currentRole.title }}</h1>
 				<p class="firm">{{ currentRole.organization }} · {{ profile.location }}</p>
 				<p class="lede">
-					I support patent attorneys with technical analysis and application preparation, drawing on a
-					background in computer engineering, embedded systems, and research.
+					I’m a computer engineer. I help patent attorneys analyze inventions and prepare patent applications.
 				</p>
 				<div class="button-row">
 					<RouterLink class="button-primary" to="/resume">View résumé</RouterLink>
-					<RouterLink class="button-secondary" to="/experience">Experience</RouterLink>
+					<RouterLink class="experience-link" to="/experience">Experience</RouterLink>
 				</div>
-				<p class="profile-links">
-					<a :href="linkedinProfile.href" rel="noopener" target="_blank">LinkedIn</a>
-					<a :href="githubProfile.href" rel="noopener" target="_blank">GitHub</a>
-				</p>
+				<p class="degree">Georgia Tech · M.S. in Computer Engineering<br />Expected May 2027</p>
 			</div>
 			<img
 				class="hero-portrait"
@@ -43,66 +36,28 @@ const githubProfile = computed(() => profile.value.profiles.find(item => item.la
 			/>
 		</section>
 
-		<section class="glance" aria-labelledby="glance-heading">
-			<h2 id="glance-heading" class="visually-hidden">At a glance</h2>
-			<dl>
-				<div>
-					<dt class="label">Graduate study</dt>
-					<dd>
-						<strong>M.S. Computer Engineering, Georgia Tech</strong>
-						<span>Expected May 2027</span>
-					</dd>
-				</div>
-				<div>
-					<dt class="label">Research</dt>
-					<dd>
-						<strong>Co-author, ISCAS 2025</strong>
-						<span>OSCRE circuit simulation framework</span>
-					</dd>
-				</div>
-				<div>
-					<dt class="label">Alongside</dt>
-					<dd>
-						<strong>Technical operations at AudioT</strong>
-						<span>Private STEM & Spanish lessons</span>
-					</dd>
-				</div>
-			</dl>
-		</section>
-
 		<section class="featured-section" aria-labelledby="projects-heading">
 			<div class="section-head">
 				<h2 id="projects-heading">Selected work</h2>
-				<RouterLink class="section-link" to="/projects">All projects</RouterLink>
+				<RouterLink class="section-link" to="/projects">Projects</RouterLink>
 			</div>
 			<div class="project-grid">
 				<article v-for="project in featuredProjects" :key="project.name" class="feature-card">
-					<p class="feature-time">{{ project.timeframe }}</p>
-					<h3>{{ project.shortName }}</h3>
+					<h3>
+						<RouterLink class="section-link" :to="`/projects#${toAnchor(project.shortName)}`">
+							{{ project.shortName }}
+						</RouterLink>
+					</h3>
 					<p>{{ project.preview }}</p>
-					<RouterLink
-						class="section-link"
-						:to="`/projects#${toAnchor(project.shortName)}`"
-						:aria-label="`Read more about ${project.shortName}`"
-					>
-						Read more
-					</RouterLink>
 				</article>
 			</div>
 		</section>
 
-		<section class="next-steps" aria-label="More from Jacob">
-			<div class="next-card">
-				<h2>Private lessons</h2>
-				<p>One-on-one programming, STEM, math, and Spanish lessons through Classes with Jacob.</p>
-				<RouterLink class="section-link" to="/classes">Explore lessons</RouterLink>
-			</div>
-			<div class="next-card">
-				<h2>Get in touch</h2>
-				<p>Questions about engineering, research, or lessons are welcome by email.</p>
-				<RouterLink class="section-link" to="/contact">Contact Jacob</RouterLink>
-			</div>
-		</section>
+		<div class="next-steps">
+			<p>I also work in technical operations at AudioT and teach private lessons.</p>
+			<RouterLink class="section-link" to="/classes">Teaching</RouterLink>
+			<RouterLink class="section-link" to="/contact">Contact</RouterLink>
+		</div>
 	</div>
 </template>
 
@@ -127,14 +82,6 @@ const githubProfile = computed(() => profile.value.profiles.find(item => item.la
 	min-width: 0;
 }
 
-.hero-name {
-	color: var(--color-highlight);
-	font-size: 0.85rem;
-	font-weight: 700;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-
 .hero-copy h1 {
 	font-size: clamp(2.6rem, 6vw, 4.25rem);
 	line-height: 1.04;
@@ -155,19 +102,19 @@ const githubProfile = computed(() => profile.value.profiles.find(item => item.la
 }
 
 .hero-copy .button-row {
-	margin-top: 0.5rem;
+	flex-direction: row;
+	align-items: center;
+	gap: 1.4rem;
 }
 
-.profile-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1.25rem;
-	font-size: 0.95rem;
-}
-
-.profile-links a {
-	color: var(--color-text-muted);
+.experience-link {
+	color: var(--color-accent);
 	font-weight: 600;
+	padding: 0.6rem 0;
+}
+
+.degree {
+	color: var(--color-text-muted);
 }
 
 .hero-portrait {
@@ -178,43 +125,6 @@ const githubProfile = computed(() => profile.value.profiles.find(item => item.la
 	object-position: center 35%;
 	border-radius: var(--radius-xl);
 	box-shadow: var(--shadow-soft);
-}
-
-.glance dl {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	margin: 0;
-	border-top: 1px solid var(--color-border);
-	border-bottom: 1px solid var(--color-border);
-}
-
-.glance dl > div {
-	display: flex;
-	flex-direction: column;
-	gap: 0.55rem;
-	padding: 1.5rem 1.5rem 1.5rem 0;
-}
-
-.glance dl > div + div {
-	padding-left: 1.5rem;
-	border-left: 1px solid var(--color-border);
-}
-
-.glance dd {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-	margin: 0;
-}
-
-.glance strong {
-	font-weight: 650;
-	line-height: 1.4;
-}
-
-.glance dd span {
-	color: var(--color-text-subtle);
-	font-size: 0.95rem;
 }
 
 .featured-section {
@@ -230,27 +140,9 @@ const githubProfile = computed(() => profile.value.profiles.find(item => item.la
 }
 
 .feature-card {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	align-content: start;
 	gap: 0.6rem;
-	padding: var(--panel-padding-roomy);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-lg);
-	background: var(--color-surface-strong);
-	transition:
-		border-color 0.2s ease,
-		box-shadow 0.2s ease;
-}
-
-.feature-card:hover {
-	border-color: var(--color-border-strong);
-	box-shadow: var(--shadow-card);
-}
-
-.feature-time {
-	color: var(--color-text-subtle);
-	font-size: 0.875rem;
-	font-variant-numeric: tabular-nums;
 }
 
 .feature-card h3 {
@@ -258,71 +150,52 @@ const githubProfile = computed(() => profile.value.profiles.find(item => item.la
 	line-height: 1.3;
 }
 
-.feature-card p:not(.feature-time) {
-	flex: 1;
+.feature-card p,
+.next-steps p {
 	color: var(--color-text-muted);
-}
-
-.feature-card .section-link {
-	margin-top: 0.4rem;
-	font-size: 0.95rem;
 }
 
 .next-steps {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.25rem;
-}
-
-.next-card {
 	display: flex;
-	flex-direction: column;
-	gap: 0.6rem;
-	padding: var(--panel-padding-roomy);
-	border-radius: var(--radius-lg);
-	background: var(--color-surface-accent);
-}
-
-.next-card h2 {
-	font-size: 1.45rem;
-	line-height: 1.25;
-}
-
-.next-card p {
-	flex: 1;
-	color: var(--color-text-muted);
+	align-items: baseline;
+	gap: 0.75rem 1.5rem;
+	flex-wrap: wrap;
+	border-top: 1px solid var(--color-border);
+	padding-top: 1.25rem;
 }
 
 @media (max-width: 860px) {
+	.landing {
+		gap: 2rem;
+	}
+
 	.hero {
 		grid-template-columns: 1fr;
-		gap: 2rem;
+		gap: 1.125rem;
+	}
+
+	.hero-copy {
+		gap: 0.75rem;
 	}
 
 	.hero-portrait {
 		order: -1;
-		width: 7.5rem;
+		width: 5.5rem;
 		aspect-ratio: 1;
 		border-radius: 50%;
 	}
 
-	.glance dl {
+	.project-grid {
 		grid-template-columns: 1fr;
 	}
 
-	.glance dl > div,
-	.glance dl > div + div {
-		padding: 1.15rem 0;
-		border-left: 0;
-	}
-
-	.glance dl > div + div {
+	.feature-card + .feature-card {
 		border-top: 1px solid var(--color-border);
+		padding-top: 1.25rem;
 	}
 
-	.project-grid,
-	.next-steps {
-		grid-template-columns: 1fr;
+	.featured-section {
+		gap: 1rem;
 	}
 }
 </style>

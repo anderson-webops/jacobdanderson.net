@@ -111,7 +111,7 @@ export const useMainStore = defineStore("main", {
 					category: "engineering",
 					title: "Programmer & Technical Operations",
 					organization: "AudioT",
-					timeframe: "May 2020 – Aug 2020; Mar 2026 – Present",
+					timeframe: "Mar 2026 – Present; May – Aug 2020",
 					location: "",
 					workFormat: "Remote and field systems",
 					summary: "Program and deploy devices for remote audio collection.",
@@ -214,19 +214,18 @@ export const useMainStore = defineStore("main", {
 						"Co-authored the ISCAS 2025 paper on a framework for studying radiation effects in analog circuits.",
 					timeframe: "2024 – 2025",
 					description:
-						"The open-source OSCRE radiation-effects simulation framework models single-event effects in analog circuits.",
-					role: "Simulation workflow implementation, technical documentation, and publication support.",
+						"I co-authored the ISCAS 2025 paper on OSCRE, an open-source tool for simulating radiation effects in analog circuits.",
 					results: [
-						"Co-authored the ISCAS 2025 paper describing the framework and its applications.",
+						"The framework models how single radiation events affect analog circuits.",
 						"Implemented Xschem and Ngspice workflows and documented repeatable setup for collaborators."
 					],
 					links: [
 						{
-							label: "Publication",
+							label: "DBLP record",
 							href: "https://dblp.org/rec/conf/iscas/LambertANAPGWC25"
 						},
 						{
-							label: "DOI record",
+							label: "IEEE paper",
 							href: "https://doi.org/10.1109/ISCAS56072.2025.11043386"
 						}
 					]
@@ -234,13 +233,13 @@ export const useMainStore = defineStore("main", {
 				{
 					name: "Industrial Drill Monitoring Platform",
 					shortName: "Industrial drill monitoring",
-					preview: "Delivered a working sensor-telemetry and monitoring demo for Epiroc sponsor review.",
+					preview:
+						"Built a working demo for Epiroc that displayed temperature and pressure readings from drill sensors.",
 					timeframe: "2024",
-					description: "A BYU capstone monitoring platform for Epiroc engineers and drill operators.",
-					role: "BLE telemetry integration, sensor communication, and monitoring interface implementation.",
+					description:
+						"I integrated temperature and pressure sensors into a working Bluetooth monitoring demo for Epiroc’s review.",
 					results: [
-						"Delivered a working monitoring demo for Epiroc sponsor review.",
-						"Integrated temperature and pressure sensors with Bluetooth Low Energy (BLE) telemetry and an operator-facing interface."
+						"For our BYU capstone, I connected sensors over I2C and sent readings via Bluetooth Low Energy (BLE) to an operator display."
 					],
 					links: []
 				},
@@ -250,11 +249,10 @@ export const useMainStore = defineStore("main", {
 					preview:
 						"Built hardware and analysis tools for experiments with a non-invasive glucose-monitoring research prototype.",
 					timeframe: "2022 – 2024",
-					description: "Prototype sensing and analysis tooling for non-invasive glucose-monitoring research.",
-					role: "Sensor integration, signal processing pipelines, and calibration/data analysis.",
+					description:
+						"I integrated sensors and built MATLAB and Python tools to compare lab measurements from a non-invasive glucose-monitoring prototype.",
 					results: [
-						"Built MATLAB and Python pipelines to compare experimental runs and refine the prototype.",
-						"Integrated sensing hardware and developed calibration and signal-processing workflows for lab experiments."
+						"I developed signal-processing and calibration workflows to compare experimental runs at BYU."
 					],
 					links: []
 				},
@@ -264,11 +262,10 @@ export const useMainStore = defineStore("main", {
 					preview: "Directed prototype architecture for a backcountry search-and-rescue device concept.",
 					timeframe: "2025 – 2026",
 					description:
-						"A rental-based backcountry search-and-rescue device concept for location reporting and emergency alerts.",
-					role: "Co-founder, technical architecture, and prototype direction.",
+						"I co-founded Stride and led the design of a backcountry device prototype for location reports and emergency alerts.",
 					results: [
-						"As co-founder, defined technical direction and prototype architecture.",
-						"Explored SOS alerts, location reporting, and responder support intended to shorten time-to-help."
+						"The rental concept included SOS alerts and non-emergency updates for families.",
+						"We explored how sharing location data could help responders reach people sooner."
 					],
 					links: []
 				}

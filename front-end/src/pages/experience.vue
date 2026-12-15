@@ -12,7 +12,6 @@ const additionalExperience = computed(() =>
 );
 
 const sections = [
-	{ id: "current", label: "Current" },
 	{ id: "engineering", label: "Engineering & research" },
 	{ id: "teaching", label: "Teaching & more" }
 ];
@@ -22,7 +21,6 @@ const sections = [
 	<div class="experience-page">
 		<header class="page-intro">
 			<h1>Experience</h1>
-			<p>Patent work today, built on engineering research, product development, and teaching.</p>
 			<nav aria-label="Experience sections" class="jump-links">
 				<a v-for="section in sections" :key="section.id" :href="`#${section.id}`">{{ section.label }}</a>
 			</nav>
@@ -74,10 +72,7 @@ const sections = [
 			</div>
 		</section>
 
-		<aside class="resume-callout">
-			<p>Prefer everything on one page?</p>
-			<RouterLink class="section-link" to="/resume">View the full résumé</RouterLink>
-		</aside>
+		<RouterLink class="section-link" to="/resume">Full résumé</RouterLink>
 	</div>
 </template>
 
@@ -85,7 +80,7 @@ const sections = [
 .experience-page {
 	display: flex;
 	flex-direction: column;
-	gap: 3.5rem;
+	gap: 2rem;
 }
 
 .jump-links {
@@ -136,21 +131,6 @@ const sections = [
 	color: var(--color-text-subtle);
 	font-size: 0.9rem;
 	line-height: 1.6;
-}
-
-.resume-callout {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem 1.5rem;
-	padding: 1.4rem 1.6rem;
-	border-radius: var(--radius-lg);
-	background: var(--color-surface-accent);
-}
-
-.resume-callout p {
-	font-weight: 600;
 }
 
 @media (max-width: 640px) {

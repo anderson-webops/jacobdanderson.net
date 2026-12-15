@@ -5,6 +5,7 @@ import { useMainStore } from "~/stores";
 const store = useMainStore();
 const profile = computed(() => store.userProfile);
 const teachingProfile = computed(() => profile.value.profiles.find(item => item.label === "Teaching site")!);
+const emailParts = computed(() => profile.value.email.split("@"));
 const copyStatus = ref("");
 
 async function copyEmail() {
@@ -21,10 +22,11 @@ async function copyEmail() {
 	<div class="contact-page">
 		<header class="page-intro">
 			<h1>Contact Jacob</h1>
-			<p>Email me about professional connections, engineering or research, or private lessons.</p>
 		</header>
 		<section class="contact-card" aria-label="Contact details">
-			<a class="email-address" :href="`mailto:${profile.email}`">{{ profile.email }}</a>
+			<a class="email-address" :href="`mailto:${profile.email}`"
+				>{{ emailParts[0] }}@<wbr />{{ emailParts[1] }}</a
+			>
 			<p>{{ profile.location }} · I usually respond within two business days.</p>
 			<div class="button-row">
 				<a class="button-primary" :href="`mailto:${profile.email}`">Email Jacob</a>
@@ -33,7 +35,7 @@ async function copyEmail() {
 			</div>
 		</section>
 		<p class="contact-guidance">
-			For lessons, sharing the subject, goals, and availability helps us get started.
+			For lessons, include the subject, goals and availability.
 			<a :href="teachingProfile.href" rel="noopener" target="_blank">Lesson details</a>
 		</p>
 		<p class="professional-boundary">
@@ -112,6 +114,7 @@ async function copyEmail() {
 @media (max-width: 520px) {
 	.contact-card {
 		align-items: stretch;
+		padding: 1.25rem 0.85rem;
 	}
 }
 </style>
