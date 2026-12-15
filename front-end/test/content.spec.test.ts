@@ -61,6 +61,14 @@ describe("focused public content", () => {
 		wrapper.unmount();
 	});
 
+	it("keeps About focused on the biography and languages", () => {
+		const wrapper = mount(About, { global });
+		expect(wrapper.get(".about-aside").text()).toContain("English, Spanish and Portuguese");
+		expect(wrapper.find(".about-aside a").exists()).toBe(false);
+		expect(wrapper.text()).toContain("Education");
+		wrapper.unmount();
+	});
+
 	it("leads with the galleries and keeps games separate from strategy guides", () => {
 		const wrapper = mount(GalleriesAndGames, { global });
 		expect(wrapper.get("h1").text()).toBe("Galleries, music & games");
@@ -83,6 +91,7 @@ describe("focused public content", () => {
 		expect(wrapper.get(".page-intro a").attributes("href")).toBe("/other-projects");
 		expect(wrapper.get(".description").text()).toMatch(/co-authored/i);
 		expect(wrapper.findAll(".description")[1]!.text()).toContain("Epiroc");
+		expect(wrapper.findAll(".artifact-links a").map(link => link.text())).toEqual(["IEEE paper", "OSCRE code"]);
 		for (const card of wrapper.findAll(".project-card")) {
 			expect(card.get("summary").text()).toContain(card.get("h2").text());
 			expect(card.find("details .description").exists()).toBe(false);
@@ -101,8 +110,16 @@ describe("focused public content", () => {
 		expect(wrapper.get("[download]").text()).toContain("1 page");
 		expect(wrapper.get(".print-link").text()).toBe("Print full CV");
 		const jumps = wrapper.findAll(".resume-links a");
-		expect(jumps).toHaveLength(3);
+		expect(jumps.map(jump => jump.text())).toEqual(["Teaching & leadership", "Education", "Skills"]);
 		for (const jump of jumps) expect(wrapper.find(jump.attributes("href")!).exists()).toBe(true);
+		const entries = wrapper.findAll(".experience-entry");
+		expect(entries.find(entry => entry.text().includes("Stride"))?.text()).toContain("backcountry");
+		expect(entries.find(entry => entry.text().includes("Undergraduate Researcher"))?.text()).toContain(
+			"non-invasive glucose-monitoring prototype"
+		);
+		expect(wrapper.get(".publication a").attributes("href")).toBe(
+			"https://doi.org/10.1109/ISCAS56072.2025.11043386"
+		);
 		expect(wrapper.get(".working-languages").text()).toContain("Spanish (professional working)");
 		expect(wrapper.get(".working-languages").text()).not.toContain("elementary");
 		expect(wrapper.get(".elementary-languages").text()).toBe("French (elementary), Russian (elementary)");
@@ -120,15 +137,22 @@ describe("focused public content", () => {
 		]) {
 			expect(wrapper.text()).toContain(phrase);
 		}
-		expect(wrapper.text().indexOf("$40")).toBeLessThan(wrapper.text().indexOf("Schedule a class"));
-		expect(wrapper.get(".button-primary").attributes("href")).toBe("https://classes.jacobdanderson.net/signup/");
-		expect(wrapper.get(".button-secondary").attributes("href")).toBe("mailto:classes@jacobdanderson.net");
+		expect(wrapper.text().indexOf("$40")).toBeLessThan(wrapper.text().indexOf("Request a 50-minute lesson"));
+		expect(wrapper.get(".button-primary").attributes("href")).toContain(
+			"mailto:classes@jacobdanderson.net?subject=50-minute"
+		);
+		expect(wrapper.get(".button-secondary").attributes("href")).toBe(
+			"https://scheduler.classes.jacobdanderson.net/"
+		);
+		expect(wrapper.findAll(".subjects li")).toHaveLength(7);
 		wrapper.unmount();
 	});
 
 	it("keeps email primary and patent-related work bounded on Contact", () => {
 		const wrapper = mount(Contact, { global });
-		expect(wrapper.get(".button-primary").attributes("href")).toBe("mailto:jacob@jacobdanderson.net");
+		expect(wrapper.findAll('a[href^="mailto:"]')).toHaveLength(1);
+		expect(wrapper.get(".email-address").attributes("href")).toBe("mailto:jacob@jacobdanderson.net");
+		expect(wrapper.get(".contact-guidance a").attributes("href")).toBe("/classes");
 		expect(wrapper.find('a[href^="tel:"]').exists()).toBe(false);
 		expect(wrapper.text()).toContain("My patent-related work is performed through Meunier Carlin & Curfman.");
 		wrapper.unmount();
@@ -156,6 +180,8 @@ describe("visibility page states", () => {
 		await wrapper.get(".retry-button").trigger("click");
 		await flushPromises();
 		expect(wrapper.findAll(".project-card")).toHaveLength(30);
+		expect(wrapper.get("h1").text()).toBe("Project index");
+		expect(wrapper.get('[role="status"] .visually-hidden').text()).toBe("30 projects");
 		expect(wrapper.findAll(".project-card").some(card => card.text().includes("OSCRE"))).toBe(false);
 		expect(wrapper.findAll("section h2")).toHaveLength(6);
 		await wrapper
@@ -171,6 +197,9 @@ describe("visibility page states", () => {
 		router.back();
 		await flushPromises();
 		expect(wrapper.get("section h2").text()).toBe("Software & games");
+		await router.push("/other-projects?category=product-concepts");
+		expect(wrapper.get("section h2").text()).toBe("Devices & field systems");
+		expect(wrapper.findAll(".project-card")).toHaveLength(2);
 		wrapper.unmount();
 	});
 

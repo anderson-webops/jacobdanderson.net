@@ -1,29 +1,17 @@
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, onMounted } from "vue";
+import { computed } from "vue";
 import { useMainStore } from "~/stores";
 import { toAnchor } from "~/utils/anchor";
 
 const store = useMainStore();
 const projects = computed(() => store.userProfile.projects);
-
-// Deep links from Home (/projects#slug) land with that project's details expanded.
-function openLinkedProject() {
-	const id = window.location.hash.slice(1);
-	if (id) document.getElementById(id)?.querySelector("details")?.setAttribute("open", "");
-}
-
-onMounted(() => {
-	openLinkedProject();
-	window.addEventListener("hashchange", openLinkedProject);
-});
-onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject));
 </script>
 
 <template>
 	<div class="projects-page">
 		<header class="page-intro">
 			<h1>Selected projects</h1>
-			<RouterLink class="section-link" to="/other-projects">Other projects</RouterLink>
+			<RouterLink class="section-link" to="/other-projects">Project index</RouterLink>
 		</header>
 
 		<section class="project-list" aria-label="Selected projects">
@@ -35,7 +23,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 			>
 				<p class="timeframe">{{ project.timeframe }}</p>
 				<div class="project-body">
-					<h2>{{ project.shortName }}</h2>
+					<h2 tabindex="-1">{{ project.shortName }}</h2>
 					<p class="description">{{ project.description }}</p>
 					<details class="disclosure">
 						<summary tabindex="0">
@@ -68,7 +56,6 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", openLinkedProject
 
 		<nav class="related-links" aria-label="Related pages">
 			<RouterLink class="section-link" to="/extra/websites">Websites I’ve built</RouterLink>
-			<RouterLink class="section-link" to="/extra">Galleries, music &amp; games</RouterLink>
 		</nav>
 	</div>
 </template>

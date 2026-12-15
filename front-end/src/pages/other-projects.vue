@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import { computed, onMounted } from "vue";
+import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjectVisibility } from "~/composables/useProjectVisibility";
 import { otherProjectCategories, otherProjects } from "~/data/otherProjects";
 import { toAnchor } from "~/utils/anchor";
+import { useProjectIndexScroll } from "~/utils/projectIndexScroll";
 
 const route = useRoute();
 const router = useRouter();
@@ -15,14 +16,14 @@ const filterLabels = {
 	"Software & games": "Software & games",
 	"Public web platforms": "Websites",
 	"Teaching & curriculum": "Teaching",
-	"Product concepts": "Concepts"
+	"Devices & field systems": "Devices"
 };
 
 const groups = computed(() =>
 	otherProjectCategories
 		.map(category => ({
 			category,
-			id: toAnchor(category),
+			id: category === "Devices & field systems" ? "product-concepts" : toAnchor(category),
 			projects: otherProjects.filter(project => project.category === category && isProjectVisible(project))
 		}))
 		.filter(group => group.projects.length)
@@ -36,13 +37,13 @@ function filterBy(category?: string) {
 	void router.push({ query: { ...route.query, category } });
 }
 
-onMounted(() => void loadVisibility());
+useProjectIndexScroll(loadVisibility);
 </script>
 
 <template>
 	<div class="other-projects-page">
 		<header class="page-intro">
-			<h1>Other projects</h1>
+			<h1>Project index</h1>
 		</header>
 
 		<p v-if="isLoading" role="status">Loading projects…</p>
@@ -52,7 +53,7 @@ onMounted(() => void loadVisibility());
 		</div>
 
 		<template v-else>
-			<nav v-if="total" aria-label="Filter other projects by category" class="filters">
+			<nav v-if="total" aria-label="Filter projects by category" class="filters">
 				<button :aria-pressed="!selected" class="filter-button" type="button" @click="filterBy()">
 					All ({{ total }})
 				</button>
@@ -69,7 +70,10 @@ onMounted(() => void loadVisibility());
 			</nav>
 
 			<p class="result-count" role="status">
-				{{ count }} {{ count === 1 ? "project" : "projects" }} · Status reviewed December 2026
+				<span :class="{ 'visually-hidden': count > 0 }"
+					>{{ count }} {{ count === 1 ? "project" : "projects" }}</span
+				>
+				<span v-if="count">Status reviewed December 2026</span>
 			</p>
 
 			<section v-for="group in visibleGroups" :key="group.id" :aria-labelledby="group.id">
@@ -192,7 +196,7 @@ h2 {
 <route lang="yaml">
 meta:
     layout: default
-    title: Other Projects | Jacob Anderson
-    description: A working index of substantial research, software, teaching, civic, web, and product projects by Jacob Anderson.
+    title: Project Index | Jacob Anderson
+    description: Jacob Anderson’s engineering, research, software, teaching, civic and web projects.
     robots: noindex,follow
 </route>

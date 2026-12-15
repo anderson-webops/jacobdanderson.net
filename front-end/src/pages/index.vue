@@ -76,6 +76,7 @@ const currentRole = computed(() => profile.value.experience.find(item => item.ca
 }
 
 .hero-copy {
+	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
@@ -83,7 +84,7 @@ const currentRole = computed(() => profile.value.experience.find(item => item.ca
 }
 
 .hero-copy h1 {
-	font-size: clamp(2.6rem, 6vw, 4.25rem);
+	font-size: min(19cqi, clamp(2.6rem, 6vw, 4.25rem));
 	line-height: 1.04;
 	max-width: 16ch;
 }
@@ -170,7 +171,7 @@ const currentRole = computed(() => profile.value.experience.find(item => item.ca
 	}
 
 	.hero {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1.125rem;
 	}
 

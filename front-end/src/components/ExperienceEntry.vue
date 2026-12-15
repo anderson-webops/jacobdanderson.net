@@ -40,6 +40,11 @@ const showSummary = computed(() => props.collapsible || !props.item.highlights.l
 			<ul v-else-if="item.highlights.length" class="bullet-list">
 				<li v-for="highlight in item.highlights" :key="highlight">{{ highlight }}</li>
 			</ul>
+			<p v-if="compact && item.publication" class="publication">
+				<cite>{{ item.publication.title }}</cite>. {{ item.publication.venue }}.
+				<a :href="`https://doi.org/${item.publication.doi}`">DOI: {{ item.publication.doi }}</a>
+				· <a :href="item.publication.href">DBLP record</a>
+			</p>
 		</div>
 	</article>
 </template>
@@ -101,6 +106,15 @@ const showSummary = computed(() => props.collapsible || !props.item.highlights.l
 
 .entry-summary {
 	color: var(--color-text-muted);
+	max-width: var(--text-measure);
+}
+
+.entry-summary:has(+ .disclosure[open]) {
+	display: none;
+}
+
+.publication {
+	font-size: 0.95rem;
 	max-width: var(--text-measure);
 }
 

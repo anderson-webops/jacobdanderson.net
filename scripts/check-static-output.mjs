@@ -83,7 +83,7 @@ function requireMatch(file, pattern, description) {
 requireMatch("404/index.html", /<h1[^>]*>Page not found<\/h1>/, "missing recovery heading");
 requireMatch("404/index.html", /<a[^>]*href="\/"[^>]*>Return home<\/a>/, "missing home link");
 requireMatch("404/index.html", /<meta[^>]*content="noindex,follow"/, "404 must not be indexed");
-requireMatch("other-projects/index.html", /<title>Other Projects \| Jacob Anderson<\/title>/, "route title missing");
+requireMatch("other-projects/index.html", /<title>Project Index \| Jacob Anderson<\/title>/, "route title missing");
 requireMatch(
 	"other-projects/index.html",
 	/<meta[^>]*(?:name="robots"[^>]*content="noindex,follow"|content="noindex,follow"[^>]*name="robots")[^>]*>/,

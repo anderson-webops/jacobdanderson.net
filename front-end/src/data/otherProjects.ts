@@ -4,7 +4,7 @@ export type OtherProjectCategory =
 	| "Software & games"
 	| "Public web platforms"
 	| "Teaching & curriculum"
-	| "Product concepts";
+	| "Devices & field systems";
 
 export interface OtherProjectLink {
 	href: string;
@@ -29,7 +29,7 @@ export const otherProjectCategories: OtherProjectCategory[] = [
 	"Software & games",
 	"Public web platforms",
 	"Teaching & curriculum",
-	"Product concepts"
+	"Devices & field systems"
 ];
 
 export const otherProjects: OtherProject[] = [
@@ -41,10 +41,10 @@ export const otherProjects: OtherProject[] = [
 		status: "Published",
 		statusNote: "",
 		summary:
-			"I co-authored the ISCAS 2025 paper on OSCRE and built Ngspice workflows to simulate radiation effects in analog circuits.",
+			"Co-authored the ISCAS 2025 paper and built Ngspice workflows to simulate radiation effects in analog circuits.",
 		links: [
-			{ label: "Repository", href: "https://github.com/Jacoba1100254352/OSCRE" },
-			{ label: "IEEE paper", href: "https://doi.org/10.1109/ISCAS56072.2025.11043386" }
+			{ label: "IEEE paper", href: "https://doi.org/10.1109/ISCAS56072.2025.11043386" },
+			{ label: "Repository", href: "https://github.com/Jacoba1100254352/OSCRE" }
 		],
 		defaultVisible: true
 	},
@@ -56,7 +56,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Completed",
 		statusNote: "",
 		summary:
-			"I integrated temperature and pressure sensors into a working Bluetooth Low Energy demo for Epiroc’s review.",
+			"Integrated temperature and pressure sensors into a working Bluetooth Low Energy demo for Epiroc’s review.",
 		links: [],
 		defaultVisible: true
 	},
@@ -68,7 +68,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Completed",
 		statusNote: "Research prototype, not a clinical product.",
 		summary:
-			"I integrated sensors and built MATLAB and Python tools to compare lab measurements from a non-invasive glucose-monitoring prototype.",
+			"Integrated sensors and built MATLAB and Python tools to compare lab measurements from a non-invasive glucose-monitoring prototype.",
 		links: [{ label: "Calibration tooling", href: "https://github.com/Jacoba1100254352/Calibration-Programs" }],
 		defaultVisible: true
 	},
@@ -79,7 +79,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026 – Present",
 		status: "Preview",
 		statusNote: "Some original features are unavailable.",
-		summary: "I rebuilt a graph-drawing app for Windows and Linux with a shared C# core and Avalonia interface.",
+		summary: "Rebuilt the graph editor for Windows and Linux with a shared C# core and an Avalonia interface.",
 		links: [
 			{ label: "Windows", href: "https://github.com/Jacoba1100254352/GraphSketcher.Windows" },
 			{ label: "Linux", href: "https://github.com/Jacoba1100254352/GraphSketcher.Linux" }
@@ -93,7 +93,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Maintained",
 		statusNote: "",
-		summary: "I unified Python sound engines in a package that turns MIDI and ABC notation into audio.",
+		summary: "Combined Python sound engines in a package that converts MIDI and ABC notation to audio.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/PySynth-Unified" }],
 		defaultVisible: true
 	},
@@ -105,7 +105,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Completed",
 		statusNote: "",
 		summary:
-			"I wrote two Apache modules in C to set HTTP headers and log request characteristics for a computer security course.",
+			"Wrote two Apache modules in C for a security course to set HTTP headers and log request characteristics.",
 		links: [],
 		defaultVisible: true
 	},
@@ -116,7 +116,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026",
 		status: "Draft",
 		statusNote: "",
-		summary: "I wrote a study guide in LaTeX for Georgia Tech’s advanced computer architecture course.",
+		summary: "Wrote a LaTeX study guide for Georgia Tech’s advanced computer architecture course.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/ECE-6100-textbook" }],
 		defaultVisible: true
 	},
@@ -127,8 +127,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026 – Present",
 		status: "Live",
 		statusNote: "Educational practice, not legal advice.",
-		summary:
-			"I built a game where learners draft patent claims, respond to examination and test how easily a design could sidestep a claim.",
+		summary: "Players draft patent claims, respond to examination and test ways to design around a claim.",
 		links: [
 			{ label: "Open ScopeCraft", href: "https://patentpractice.jacobdanderson.net" },
 			{ label: "Repository", href: "https://github.com/Jacoba1100254352/patentpractice.jacobdanderson.net" }
@@ -142,7 +141,8 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026",
 		status: "Prototype",
 		statusNote: "",
-		summary: "I built a Civil Procedure card game with guided play, doctrine checks and printable classroom cards.",
+		summary:
+			"Designed a civil procedure card game with guided play, doctrine checks and printable classroom cards.",
 		links: [
 			{ label: "Play", href: "https://civpro.jacobdanderson.net/" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/civpro.jacobdanderson.net" }
@@ -156,7 +156,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026 – Present",
 		status: "Active research",
 		statusNote: "Synthetic model comparisons, not forecasts of real legislative outcomes.",
-		summary: "I built a Java simulator that compares legislative rules under identical starting conditions.",
+		summary: "Compared legislative rules under identical starting conditions in a Java simulator.",
 		links: [
 			{
 				label: "Repository",
@@ -173,7 +173,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Active research",
 		statusNote: "Comparative research model, not a policy forecast.",
 		summary:
-			"I modeled how constitutional review systems differ in cost, access, compliance and protection of rights.",
+			"Modeled how constitutional review systems differ in cost, access, compliance and protection of rights.",
 		links: [
 			{
 				label: "Repository",
@@ -189,8 +189,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026 – Present",
 		status: "Active research",
 		statusNote: "Research model; results depend on its assumptions and validation.",
-		summary:
-			"I modeled how changes to lobbying and campaign finance rules affect legislative and regulatory decisions.",
+		summary: "Modeled how lobbying and campaign finance rules affect legislative and regulatory decisions.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/lobby-capture-simulator" }],
 		defaultVisible: true
 	},
@@ -201,8 +200,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026 – Present",
 		status: "Live",
 		statusNote: "Fulton County is the first reviewed launch jurisdiction.",
-		summary:
-			"I built an address lookup for representatives and official election resources, with local guides that cite their sources.",
+		summary: "Find representatives and official election resources by address, with sources for each local guide.",
 		links: [
 			{ label: "Live site", href: "https://ballotclarity.org" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/ballotclarity.org" }
@@ -216,7 +214,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Live",
 		statusNote: "",
-		summary: "I built a site that compares scientific claims with the evidence for consensus or ongoing debate.",
+		summary: "Compared scientific claims with the evidence for consensus or ongoing debate.",
 		links: [
 			{ label: "Live site", href: "https://isthereconsensus.org" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/isthereconsensus.org" }
@@ -231,7 +229,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Maintained",
 		statusNote: "Comparisons apply to the tested strategies and rules.",
 		summary:
-			"I ran repeated Java simulations with shared random seeds to compare strategies and confidence intervals across player counts.",
+			"Ran Java simulations with shared random seeds to compare strategies and confidence intervals across player counts.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/Incan-Gold-Strategy-Tester" }],
 		defaultVisible: true
 	},
@@ -242,8 +240,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2018 – Present",
 		status: "Playable",
 		statusNote: "",
-		summary:
-			"I built Java and C++ dice games with configurable rules and a trainer for testing different strategies.",
+		summary: "Developed Java and C++ dice games with configurable rules and a strategy trainer.",
 		links: [
 			{ label: "Zilch Basic", href: "https://github.com/Jacoba1100254352/Zilch-Basic" },
 			{ label: "Original C++ game", href: "https://github.com/Jacoba1100254352/Zilch" },
@@ -261,7 +258,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2026",
 		status: "Playable",
 		statusNote: "",
-		summary: "I built a native Swift word game for macOS with automatic word validation.",
+		summary: "Created a native Swift word game for macOS with automatic word validation.",
 		links: [{ label: "Repository", href: "https://github.com/Jacoba1100254352/Boggle" }],
 		defaultVisible: true
 	},
@@ -273,7 +270,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Prototype",
 		statusNote: "Some workflows use demonstration data.",
 		summary:
-			"I prototyped a workspace where founders can find collaborators, propose agreements and make team decisions.",
+			"Prototyped a workspace for founders to find collaborators, propose agreements and make team decisions.",
 		links: [{ label: "Live prototype", href: "https://cofoundry.jacobdanderson.net" }],
 		defaultVisible: true
 	},
@@ -284,7 +281,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Public beta",
 		statusNote: "",
-		summary: "I built a neighborhood board for requesting help, lending items and responding to nearby requests.",
+		summary: "Neighbors can request help, lend items and respond to nearby requests.",
 		links: [
 			{ label: "Live site", href: "https://np-servicerequest.org" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/np-servicerequest.org" }
@@ -298,7 +295,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Limited pilot",
 		statusNote: "",
-		summary: "I built tools for approving volunteer tutors, matching them with students and coordinating lessons.",
+		summary: "Built tools to approve volunteer tutors, match them with students and coordinate lessons.",
 		links: [
 			{ label: "Project site", href: "https://operationopportunity.jacobdanderson.net" },
 			{
@@ -315,7 +312,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Live",
 		statusNote: "",
-		summary: "I built a site where the creator can publish stories, characters and artwork from the Retroverse.",
+		summary: "Created publishing tools for the artist’s Retroverse stories, characters and artwork.",
 		links: [
 			{ label: "Live site", href: "https://retrozetrocomics.com" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/retrozetrocomics.com" }
@@ -329,7 +326,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Live",
 		statusNote: "Online ordering is not enabled.",
-		summary: "I built a Spanish-language agricultural catalog with product inquiries through WhatsApp.",
+		summary: "Designed a Spanish-language agricultural catalog with product inquiries through WhatsApp.",
 		links: [{ label: "Live site", href: "https://agroindustriatorca.com" }],
 		defaultVisible: true
 	},
@@ -340,7 +337,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Live",
 		statusNote: "",
-		summary: "I built an accessible lesson inquiry form and a studio site the owner can update directly.",
+		summary: "Built a studio site the owner can update directly, with an accessible lesson inquiry form.",
 		links: [
 			{ label: "Live site", href: "https://mariettaviolinwithcarla.com" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/mariettaviolinwithcarla.com" }
@@ -354,7 +351,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2025 – Present",
 		status: "Live",
 		statusNote: "",
-		summary: "I built a public history site with articles about the Restoration and a contact form.",
+		summary: "Published a history site with articles about the Restoration and a contact form.",
 		links: [
 			{ label: "Live site", href: "https://therestoration.jacobdanderson.net" },
 			{
@@ -371,7 +368,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2023 – Present",
 		status: "Live",
 		statusNote: "",
-		summary: "I built this Vue portfolio with a printable résumé, project index and media galleries.",
+		summary: "Developed this Vue portfolio with a printable résumé, project index and media galleries.",
 		links: [
 			{ label: "Home", href: "https://jacobdanderson.net" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/jacobdanderson.net" }
@@ -385,7 +382,7 @@ export const otherProjects: OtherProject[] = [
 		timeframe: "2024 – Present",
 		status: "Maintained",
 		statusNote: "",
-		summary: "I created a reusable Nuxt and Express starter with validation scripts and deployment defaults.",
+		summary: "Created a reusable Nuxt and Express starter with validation scripts and deployment defaults.",
 		links: [{ label: "Repository", href: "https://github.com/anderson-webops/vitesse-nuxt-template" }],
 		defaultVisible: true
 	},
@@ -394,9 +391,9 @@ export const otherProjects: OtherProject[] = [
 		name: "Classes with Jacob Platform",
 		category: "Teaching & curriculum",
 		timeframe: "2025 – Present",
-		status: "Active",
+		status: "Live",
 		statusNote: "",
-		summary: "I built a scheduling and course platform for my programming, STEM, math and Spanish lessons.",
+		summary: "Combined scheduling and coursework for private programming, STEM, math and Spanish lessons.",
 		links: [
 			{ label: "Teaching site", href: "https://classes.jacobdanderson.net" },
 			{ label: "Repository", href: "https://github.com/anderson-webops/classes.jacobdanderson.net" }
@@ -408,16 +405,16 @@ export const otherProjects: OtherProject[] = [
 		name: "Programming Curriculum Library",
 		category: "Teaching & curriculum",
 		timeframe: "2025 – Present",
-		status: "Active",
+		status: "Live",
 		statusNote: "",
 		summary:
-			"I published programming lessons covering Python, Java, C, C++, web development, security, algorithms, AI and game design.",
+			"Published lessons in Python, Java, C, C++, web development, security, algorithms, AI and game design.",
 		links: [
-			{ label: "GitHub organization", href: "https://github.com/instruction-material" },
 			{
 				label: "Curriculum repository",
 				href: "https://github.com/instruction-material/classes.jacobdanderson.net"
-			}
+			},
+			{ label: "GitHub organization", href: "https://github.com/instruction-material" }
 		],
 		defaultVisible: true
 	},
@@ -429,7 +426,7 @@ export const otherProjects: OtherProject[] = [
 		status: "Live",
 		statusNote: "",
 		summary:
-			"I built a browser-based Python editor, games and graphing tools for grade-school computer science and math classes.",
+			"Built a browser-based Python editor, games and graphing tools for grade-school computer science and math classes.",
 		links: [
 			{ label: "Teaching home", href: "https://avasan.org" },
 			{ label: "Computer science", href: "https://cs.avasan.org" },
@@ -440,24 +437,24 @@ export const otherProjects: OtherProject[] = [
 	{
 		slug: "audiot",
 		name: "AudioT Technical Operations",
-		category: "Product concepts",
+		category: "Devices & field systems",
 		timeframe: "2026 – Present, 2020",
 		status: "Active",
 		statusNote: "",
 		summary:
-			"I connected field recording devices to transcription and data synchronization workflows and helped migrate the website.",
+			"Connected field recorders to transcription and data synchronization workflows and helped migrate the website.",
 		links: [{ label: "AudioT", href: "https://audiot.ai" }],
 		defaultVisible: true
 	},
 	{
 		slug: "stride",
 		name: "Stride Search-and-Rescue Device Concept",
-		category: "Product concepts",
+		category: "Devices & field systems",
 		timeframe: "2025 – 2026",
 		status: "Prototype",
 		statusNote: "Not a deployed emergency service.",
 		summary:
-			"I co-founded Stride and led the design of a backcountry device prototype for location reports and emergency alerts.",
+			"Co-founded Stride and led the design of a backcountry device prototype for location reports and emergency alerts.",
 		links: [
 			{ label: "Project site", href: "https://stridewithus.co" },
 			{

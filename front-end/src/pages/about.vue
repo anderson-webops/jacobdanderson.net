@@ -4,6 +4,7 @@ import { useMainStore } from "~/stores";
 
 const store = useMainStore();
 const profile = computed(() => store.userProfile);
+const languageList = new Intl.ListFormat("en-GB");
 const workingLanguages = computed(() =>
 	profile.value.skills.languagesSpoken
 		.filter(item => !item.includes("(elementary)"))
@@ -34,7 +35,7 @@ const workingLanguages = computed(() =>
 					<RouterLink class="section-link" to="/extra">Galleries, music &amp; games</RouterLink>
 				</div>
 			</div>
-			<aside class="about-aside" aria-label="Quick facts">
+			<aside class="about-aside" aria-label="Languages">
 				<img
 					class="portrait-image"
 					src="/images/jacob-anderson.jpg"
@@ -43,25 +44,7 @@ const workingLanguages = computed(() =>
 					height="1200"
 					width="1200"
 				/>
-				<dl class="facts">
-					<div>
-						<dt class="label">Based in</dt>
-						<dd>{{ profile.location }}</dd>
-					</div>
-					<div>
-						<dt class="label">Languages</dt>
-						<dd>{{ workingLanguages.join(", ") }}</dd>
-					</div>
-					<div>
-						<dt class="label">Elsewhere</dt>
-						<dd class="profile-links">
-							<template v-for="item in profile.profiles" :key="item.href">
-								<RouterLink v-if="item.href.startsWith('/')" :to="item.href">Résumé</RouterLink>
-								<a v-else :href="item.href" rel="noopener" target="_blank">{{ item.label }}</a>
-							</template>
-						</dd>
-					</div>
-				</dl>
+				<p>I speak {{ languageList.format(workingLanguages) }}.</p>
 			</aside>
 		</section>
 		<EducationComponent compact />
@@ -129,67 +112,39 @@ const workingLanguages = computed(() =>
 	box-shadow: var(--shadow-soft);
 }
 
-.facts {
-	display: flex;
-	flex-direction: column;
-	gap: 1rem;
-	margin: 0;
-}
-
-.facts div {
-	display: flex;
-	flex-direction: column;
-	gap: 0.2rem;
-}
-
-.facts dd {
-	margin: 0;
+.about-aside p {
 	color: var(--color-text-muted);
-	font-size: 0.95rem;
-}
-
-.profile-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 1rem;
-}
-
-.profile-links a {
-	color: var(--color-accent);
-	font-weight: 600;
-	text-decoration: none;
-}
-
-.profile-links a:hover {
-	text-decoration: underline;
 }
 
 @media (max-width: 860px) {
+	.about-page {
+		gap: 2rem;
+	}
+
 	.about-layout {
-		grid-template-columns: 1fr;
-		gap: 2.5rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.about-layout,
+	.about-main {
+		gap: 1.65rem;
+	}
+
+	.about-copy {
+		gap: 1.4rem;
 	}
 
 	.about-aside {
 		position: static;
 		display: grid;
-		grid-template-columns: 8rem minmax(0, 1fr);
-		align-items: start;
+		grid-template-columns: min(25%, 6rem) minmax(0, 1fr);
+		align-items: center;
+		gap: 1rem;
 	}
 
 	.portrait-image {
 		aspect-ratio: 1;
 		border-radius: 50%;
-	}
-}
-
-@media (max-width: 420px) {
-	.about-aside {
-		grid-template-columns: 1fr;
-	}
-
-	.portrait-image {
-		width: 7rem;
 	}
 }
 </style>

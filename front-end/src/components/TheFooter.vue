@@ -19,7 +19,7 @@ const externalProfiles = computed(() => profile.value.profiles.filter(item => !i
 			</div>
 			<nav aria-label="Elsewhere" class="footer-links">
 				<RouterLink to="/extra">Galleries, music &amp; games</RouterLink>
-				<a :href="`mailto:${profile.email}`">Email</a>
+				<a v-if="!route.path.startsWith('/contact')" :href="`mailto:${profile.email}`">Email</a>
 				<a v-for="item in externalProfiles" :key="item.href" :href="item.href" rel="noopener" target="_blank">
 					{{ item.label }}
 				</a>

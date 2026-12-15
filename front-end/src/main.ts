@@ -17,6 +17,7 @@ import {
 	MUSIC_TITLE
 } from "./config/musicSite";
 import { installAnalyticsPageviews } from "./utils/analytics";
+import { restoreProjectIndex } from "./utils/projectIndexScroll";
 import { installSsgHeadBridge } from "./utils/ssgHead";
 // Assuming you have styles defined in these files
 import "@unocss/reset/tailwind.css";
@@ -86,10 +87,20 @@ export const createApp = ViteSSG(
 		routes: setupLayouts(appRoutes),
 		base: import.meta.env.BASE_URL,
 		scrollBehavior(to, from, savedPosition) {
+			if (savedPosition && /^\/other-projects\/?$/.test(to.path)) return restoreProjectIndex(savedPosition);
 			if (savedPosition) return savedPosition;
 			if (to.path === from.path && !to.hash && to.query.category !== from.query.category) return false;
-			// Offset clears the sticky header.
-			if (to.hash) return { el: to.hash, top: 88 };
+			if (to.hash) {
+				const target = document.getElementById(to.hash.slice(1));
+				if (!target) return false;
+				if (target.matches(".projects-page article")) {
+					target.querySelector("details")?.setAttribute("open", "");
+					target.querySelector("h2")?.focus({ preventScroll: true });
+				}
+				if (target.closest(".music-room")) return false;
+				const header = document.querySelector(".site-header")?.getBoundingClientRect().height ?? 0;
+				return { el: target, top: header + 23 };
+			}
 
 			return { left: 0, top: 0 };
 		}

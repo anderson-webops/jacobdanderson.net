@@ -63,6 +63,13 @@ export async function checkMusic(page, origin, port, output) {
 			assert.deepEqual(activity, start);
 			assert.equal(await page.$("iframe, audio"), null);
 			await page.screenshot({ path: `${output}/music-${standalone ? "mobile" : "desktop"}.png` });
+			await page.click(".section-index a[href=\"#older\"]");
+			await page.reload({ waitUntil: "networkidle0" });
+			await page.waitForFunction(() => {
+				const heading = document.querySelector("#older");
+				const first = heading.closest("section").querySelector("button.track");
+				return document.activeElement === heading && heading.getBoundingClientRect().top >= 0 && first?.getBoundingClientRect().bottom <= innerHeight;
+			});
 			const row = `button[aria-label="Play ${local.title}"]`;
 			await page.focus(row);
 			await page.keyboard.press("Enter");

@@ -43,7 +43,7 @@ watch(
 	() => route.path,
 	() => {
 		closeMenu();
-		document.getElementById("main-content")?.focus({ preventScroll: true });
+		if (!route.hash) document.getElementById("main-content")?.focus({ preventScroll: true });
 	},
 	{ flush: "post" }
 );
@@ -53,7 +53,7 @@ watch(
 	<header class="site-header" @keydown.esc="exitMenu" @focusout="handleFocusOut">
 		<div class="shell">
 			<nav aria-label="Primary" class="nav">
-				<RouterLink class="brand" to="/" @click="closeMenu">
+				<RouterLink class="brand" to="/" @click="exitMenu">
 					<img
 						class="brand-mark"
 						src="/images/original-logos/logo-bo-light.png"
@@ -85,7 +85,7 @@ watch(
 								:aria-current="isLinkActive(link.path) ? 'page' : undefined"
 								:class="{ active: isLinkActive(link.path) }"
 								:to="link.path"
-								@click="closeMenu"
+								@click="exitMenu"
 							>
 								{{ link.name }}
 							</RouterLink>
@@ -95,7 +95,7 @@ watch(
 						:aria-current="isLinkActive('/resume') ? 'page' : undefined"
 						class="resume-link"
 						to="/resume"
-						@click="closeMenu"
+						@click="exitMenu"
 					>
 						Résumé
 					</RouterLink>
@@ -117,7 +117,8 @@ watch(
 }
 
 .shell {
-	width: min(var(--content-width), calc(100% - 3rem));
+	container-type: inline-size;
+	width: min(var(--content-width), 100% - 32px);
 	margin: 0 auto;
 }
 
@@ -150,7 +151,7 @@ watch(
 	font-size: 1rem;
 	font-weight: 700;
 	letter-spacing: 0.005em;
-	white-space: nowrap;
+	line-height: 1.15;
 }
 
 .nav-panel {
@@ -221,12 +222,13 @@ watch(
 
 .hamburger {
 	display: none;
+	flex: none;
 	align-items: center;
 	justify-content: center;
 	flex-direction: column;
-	gap: 0.3rem;
-	width: 2.75rem;
-	height: 2.75rem;
+	gap: 4px;
+	width: clamp(44px, 2.75rem, 56px);
+	height: clamp(44px, 2.75rem, 56px);
 	border: 1px solid var(--color-border);
 	border-radius: 10px;
 	background: transparent;
@@ -255,13 +257,10 @@ watch(
 	transform: translateY(-6px) rotate(-45deg);
 }
 
-@media (max-width: 920px) {
-	.shell {
-		width: min(var(--content-width), calc(100% - 2rem));
-	}
-
+@container (max-width: 55.5rem) {
 	.nav {
 		position: relative;
+		gap: 12px;
 	}
 
 	.hamburger {
@@ -272,7 +271,7 @@ watch(
 		display: none;
 		position: absolute;
 		top: calc(100% + 0.5rem);
-		max-height: calc(100dvh - 5rem);
+		max-height: calc(100dvh - 100% - 1rem);
 		overflow-y: auto;
 		left: 0;
 		right: 0;
@@ -311,6 +310,12 @@ watch(
 	.resume-link {
 		justify-content: center;
 		min-height: 2.75rem;
+	}
+}
+
+@container (max-width: 14rem) {
+	.brand-mark {
+		display: none;
 	}
 }
 

@@ -24,12 +24,17 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 			</div>
 			<div class="lesson-links">
 				<div class="button-row">
-					<a class="button-primary" href="https://classes.jacobdanderson.net/signup/">Schedule a class</a>
-					<a class="button-secondary" href="mailto:classes@jacobdanderson.net">Ask a question</a>
+					<a
+						class="button-primary"
+						href="mailto:classes@jacobdanderson.net?subject=50-minute%20lesson%20request"
+					>
+						Request a 50-minute lesson
+					</a>
+					<a class="button-secondary" href="https://scheduler.classes.jacobdanderson.net/">Open scheduler</a>
 				</div>
-				<p>For lesson inquiries, include your goals and availability.</p>
-				<ul class="tag-list" aria-label="Subjects">
-					<li v-for="subject in subjects" :key="subject" class="tag">{{ subject }}</li>
+				<p>Include the subject, your goals and availability in your email.</p>
+				<ul class="subjects" aria-label="Subjects">
+					<li v-for="subject in subjects" :key="subject">{{ subject }}</li>
 				</ul>
 				<a class="section-link" href="https://classes.jacobdanderson.net/">Explore subjects</a>
 			</div>
@@ -37,7 +42,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 
 		<section class="format" aria-labelledby="format-heading">
 			<h2 id="format-heading">How lessons work</h2>
-			<p>We meet weekly for 50 minutes. I give feedback after each lesson and suggest practice when useful.</p>
+			<p>We meet weekly. I give feedback after each lesson and suggest practice when useful.</p>
 		</section>
 	</div>
 </template>
@@ -80,6 +85,15 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 }
 
 .lesson-links p {
+	color: var(--color-text-muted);
+}
+
+.subjects {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem 1.6rem;
+	padding-left: 1.2rem;
+	list-style: disc;
 	color: var(--color-text-muted);
 }
 

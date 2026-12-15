@@ -41,9 +41,9 @@ function printResume() {
 
 			<a class="resume-email" :href="`mailto:${profile.email}`">{{ profile.email }}</a>
 			<nav aria-label="Résumé sections" class="resume-links">
+				<a href="#additional-heading">Teaching &amp; leadership</a>
 				<a href="#education-heading">Education</a>
 				<a href="#skills-heading">Skills</a>
-				<a href="#additional-heading">Teaching</a>
 			</nav>
 		</header>
 
@@ -60,7 +60,6 @@ function printResume() {
 							:class="{ 'current-role': item.category === 'patent' }"
 							:item="item"
 							compact
-							reference
 						/>
 					</div>
 				</section>

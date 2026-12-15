@@ -35,7 +35,8 @@ describe("production route surface", () => {
 		expect(footer).not.toContain('to: "/other-projects"');
 		expect(footer).not.toContain('to: "/admin"');
 		expect(projects).toContain('to="/other-projects"');
-		expect(projects).toContain('to="/extra"');
+		expect(projects).toContain('to="/extra/websites"');
+		expect(projects).not.toContain('to="/extra"');
 		expect(footer).toContain('to="/extra"');
 		expect(admin).toContain('autocomplete="current-password"');
 		const signInForm = admin.match(/<form\s[^>]+>/)?.[0];

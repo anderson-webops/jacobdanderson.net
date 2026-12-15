@@ -17,7 +17,7 @@ async function toggleVisibility(project: OtherProject) {
 	const saved = await setProjectVisibility(project, nextVisibility);
 
 	if (saved) {
-		statusMessage.value = `${project.name} is now ${nextVisibility ? "shown" : "hidden"} on Other Projects.`;
+		statusMessage.value = `${project.name} is now ${nextVisibility ? "shown" : "hidden"} in the project index.`;
 	}
 	pendingSlug.value = "";
 }
@@ -34,7 +34,7 @@ onMounted(() => {
 		</header>
 
 		<div class="admin-actions">
-			<RouterLink class="section-link" to="/other-projects">Open Other Projects</RouterLink>
+			<RouterLink class="section-link" to="/other-projects">Open project index</RouterLink>
 			<span>{{ otherProjects.length }} managed cards</span>
 		</div>
 

@@ -290,7 +290,10 @@ onBeforeUnmount(() => {
 		>
 			<div v-if="active" class="viewer-content">
 				<div class="viewer-toolbar">
-					<span aria-live="polite">{{ activeIndex + 1 }} / {{ photos.length }}</span>
+					<span aria-live="polite">
+						{{ gallery === "photos" ? "Photo" : "Drawing" }} {{ activeIndex + 1
+						}}<template v-if="!cursor"> of {{ photos.length }}</template>
+					</span>
 					<span class="visually-hidden" aria-live="polite">{{ imageDescription(active) }}</span>
 					<button type="button" autofocus @click="viewer?.close()">Close</button>
 				</div>

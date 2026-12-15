@@ -333,7 +333,7 @@ async function analyzePage(browser, route, scheme) {
 			resultTypes: ["violations"],
 			runOnly: {
 				type: "tag",
-				values: ["wcag2a", "wcag2aa"]
+				values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 			}
 		});
 	});
@@ -489,6 +489,13 @@ async function checkScrollingGallery(browser, gallery, width) {
 		await page.click(".lead");
 		await page.waitForSelector("dialog[open]");
 		await page.waitForFunction(expected => document.querySelector("dialog img")?.alt === expected, {}, "Snowy campus path");
+		const viewer = () => page.$eval(".viewer-toolbar span", node => ({
+			position: node.textContent.trim(),
+			count: document.querySelectorAll(".photo-tile").length
+		}));
+		const first = photos ? "Photo 1" : "Drawing 1";
+		const initial = await viewer();
+		assert.equal(initial.position, initial.count === firstBatch ? first : `${first} of ${firstBatch + 4}`);
 		assert.ok(await page.$eval("dialog img", image => !image.src.includes("preview=")));
 		await page.keyboard.press("ArrowRight");
 		await page.waitForFunction(expected => document.querySelector("dialog img")?.alt === expected, {}, `Test ${label} ${photos ? 4 : 2}`);
@@ -505,6 +512,10 @@ async function checkScrollingGallery(browser, gallery, width) {
 		await page.waitForFunction(() => Array.from(document.querySelectorAll(".photo-tile img")).at(-1)?.alt);
 		assert.ok(traffic.peak <= 4, `Too many simultaneous image requests: ${traffic.peak}`);
 		assert.ok(traffic.starts.every((start, index) => index < 7 || start - traffic.starts[index - 7] >= 1000), "Image request starts exceeded the paced rate");
+		await page.click(".lead");
+		await page.waitForSelector("dialog[open]");
+		assert.equal((await viewer()).position, `${first} of ${firstBatch + 4}`);
+		await page.keyboard.press("Escape");
 		console.log(`${gallery} continuous scroll at ${width}px, viewer, and 503 recovery passed (peak ${traffic.peak} image requests).`);
 	}
 	finally {
@@ -578,7 +589,52 @@ async function checkMobileMenu(browser, width) {
 		await page.keyboard.press("Tab");
 		await page.keyboard.press("Enter");
 		await page.waitForFunction(() => location.pathname === "/about" && document.activeElement.id === "main-content");
+		await page.focus(".hamburger");
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		await page.waitForFunction(() => document.activeElement.matches(".hamburger[aria-expanded=false]"));
 		console.log(`Mobile menu focus passed at ${width}px.`);
+	}
+	finally {
+		await page.close();
+	}
+}
+
+async function checkProjectNavigation(browser) {
+	const page = await browser.newPage();
+	try {
+		await page.goto(baseUrl, { waitUntil: "networkidle0" });
+		for (const width of [320, 390, 921, 1024, 1440]) {
+			await page.setViewport({ width, height: 844 });
+			await page.evaluate(() => {
+				document.documentElement.style.fontSize = "200%";
+			});
+			assert.ok(await page.evaluate(() => {
+				const brand = document.querySelector(".brand-name").getBoundingClientRect();
+				const menu = document.querySelector(".hamburger").getBoundingClientRect();
+				return menu.width >= 44 && menu.left > brand.right && document.documentElement.scrollWidth <= innerWidth;
+			}), `Header collision with larger type at ${width}px`);
+		}
+		await page.evaluate(() => {
+			document.documentElement.style.fontSize = "";
+		});
+		await page.focus(".feature-card a[href$=\"#industrial-drill-monitoring\"]");
+		await page.keyboard.press("Enter");
+		await page.waitForFunction(() => document.activeElement.matches("#industrial-drill-monitoring h2"));
+		await page.keyboard.press("Tab");
+		assert.ok(await page.evaluate(() => document.activeElement.matches("#industrial-drill-monitoring details[open] summary")));
+		await page.goto(`${baseUrl}/other-projects`, { waitUntil: "networkidle0" });
+		const anchor = "#operation-opportunity";
+		await page.$eval(anchor, card => card.scrollIntoView({ behavior: "instant", block: "center" }));
+		const top = await page.$eval(anchor, card => card.getBoundingClientRect().top);
+		await page.click(".site-header a[href=\"/contact\"]");
+		await page.waitForSelector(".contact-card");
+		await page.goBack();
+		await page.waitForFunction((selector, expected) => {
+			const card = document.querySelector(selector);
+			return card && Math.abs(card.getBoundingClientRect().top - expected) < 3;
+		}, {}, anchor, top);
 	}
 	finally {
 		await page.close();
@@ -655,6 +711,7 @@ try {
 	});
 	await checkMobileMenu(browser, 320);
 	await checkMobileMenu(browser, 390);
+	await checkProjectNavigation(browser);
 	await checkResumePrint(browser);
 	await checkGalleryPublishing(browser);
 	await checkScrollingGallery(browser, "photos", 1440);

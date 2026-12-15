@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MusicTrack } from "~/utils/music";
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import MusicTrackPlayer from "~/components/MusicTrackPlayer.vue";
 import { loadMusicCatalog, musicSections, musicTime, musicYear, soundcloudProfile } from "~/utils/music";
 
@@ -23,13 +23,29 @@ const groups = computed(() =>
 let request: AbortController | undefined;
 onMounted(async () => {
 	request = new AbortController();
+	const section = musicSections.find(group => window.location.hash === `#${group.id}`);
+	const interaction = new AbortController();
+	const cancelJump = () => interaction.abort();
+	if (section) {
+		for (const event of ["wheel", "touchmove", "keydown", "pointerdown"]) {
+			window.addEventListener(event, cancelJump, { passive: true, signal: interaction.signal });
+		}
+	}
+	request.signal.addEventListener("abort", cancelJump, { once: true });
 	const fallback: MusicTrack[] = [];
 	const result = await loadMusicCatalog(fallback, request.signal);
 	if (!request.signal.aborted) {
 		tracks.value = result;
 		unavailable.value = result === fallback;
 		ready.value = true;
+		await nextTick();
+		if (section && !interaction.signal.aborted && window.location.hash === `#${section.id}`) {
+			const heading = document.getElementById(section.id);
+			heading?.focus({ preventScroll: true });
+			heading?.scrollIntoView({ block: "start", behavior: "instant" });
+		}
 	}
+	interaction.abort();
 });
 onBeforeUnmount(() => request?.abort());
 
@@ -117,24 +133,28 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 							:key="track.id"
 							:class="{ selected: active === track.id }"
 						>
-							<button
-								class="track"
-								type="button"
-								:aria-expanded="!shuffleSection && active === track.id"
-								:aria-describedby="
-									musicYear(track) ? `year-${track.id} duration-${track.id}` : `duration-${track.id}`
-								"
-								:aria-label="`${active === track.id ? 'Close player for' : 'Play'} ${track.title}`"
-								@click="toggle(track)"
-							>
+							<div class="track-row">
 								<span class="track-no" aria-hidden="true">{{
 									String(index + 1).padStart(2, "0")
 								}}</span>
-								<span class="track-title">{{ track.title }}</span>
+								<button
+									class="track"
+									type="button"
+									:aria-expanded="!shuffleSection && active === track.id"
+									:aria-describedby="
+										musicYear(track)
+											? `year-${track.id} duration-${track.id}`
+											: `duration-${track.id}`
+									"
+									:aria-label="`${!shuffleSection && active === track.id ? 'Close player for' : 'Play'} ${track.title}`"
+									@click="toggle(track)"
+								>
+									{{ track.title }}
+								</button>
 								<span :id="`year-${track.id}`" class="year">{{ musicYear(track) }}</span>
 								<span :id="`duration-${track.id}`" class="time">{{ musicTime(track.seconds) }}</span>
 								<span class="play-mark" aria-hidden="true">{{ active === track.id ? "■" : "▶" }}</span>
-							</button>
+							</div>
 							<MusicTrackPlayer
 								v-if="!shuffleSection && active === track.id"
 								:key="track.id"
@@ -151,7 +171,9 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 
 <style scoped>
 .music-room {
+	container-type: inline-size;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1.2rem;
 }
 .back {
@@ -238,7 +260,7 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 }
 .library h2 {
 	margin: 0 0 0.55rem;
-	scroll-margin-top: 6rem;
+	scroll-margin-top: 0.5rem;
 	font-size: clamp(1.7rem, 3vw, 2.3rem);
 }
 .library ol {
@@ -249,7 +271,8 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 .library li {
 	border-bottom: 1px solid var(--color-border);
 }
-.track {
+.track-row {
+	position: relative;
 	display: grid;
 	grid-template-columns: 2ch minmax(0, 1fr) 4ch 4ch 1.4rem;
 	gap: 0.8rem;
@@ -269,17 +292,23 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 .time {
 	text-align: right;
 }
-.track-title {
+.track {
+	text-align: left;
 	min-width: 0;
 	font-weight: 600;
 	overflow-wrap: anywhere;
+}
+.track::after {
+	content: "";
+	position: absolute;
+	inset: 0;
 }
 .play-mark {
 	text-align: center;
 	font-size: 0.74rem;
 	color: var(--color-accent-strong);
 }
-.track:hover,
+.track-row:hover,
 .selected {
 	background: var(--color-accent-soft);
 }
@@ -303,9 +332,27 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 	.section-index {
 		padding-bottom: 0.5rem;
 	}
-	.track {
+	.track-row {
 		gap: 0.5rem;
 		padding-inline: 0.25rem;
+	}
+}
+@container (max-width: 18rem) {
+	.sleeve {
+		flex-wrap: wrap;
+	}
+	.track-row {
+		grid-template-columns: 2ch 1fr auto auto;
+		gap: 0.25rem 0.5rem;
+	}
+	.track {
+		grid-column: 2 / 4;
+	}
+	.play-mark {
+		grid-area: 1 / 4;
+	}
+	.year {
+		grid-column: 2;
 	}
 }
 </style>

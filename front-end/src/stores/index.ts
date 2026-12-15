@@ -1,5 +1,12 @@
 import { defineStore } from "pinia";
 
+const oscrePaper = {
+	title: "Open-Source Circuit Radiation Effects (OSCRE) Simulation Framework: Design and Applications",
+	venue: "IEEE ISCAS 2025",
+	doi: "10.1109/ISCAS56072.2025.11043386",
+	href: "https://dblp.org/rec/conf/iscas/LambertANAPGWC25"
+};
+
 export interface ExperienceRecord {
 	category: "patent" | "engineering" | "instruction" | "leadership";
 	title: string;
@@ -8,6 +15,7 @@ export interface ExperienceRecord {
 	location: string;
 	workFormat?: string;
 	progression?: string;
+	publication?: typeof oscrePaper;
 	summary: string;
 	highlights: string[];
 }
@@ -44,14 +52,7 @@ export const useMainStore = defineStore("main", {
 					description: "Professional experience, education, technical work, and contact details."
 				}
 			],
-			publications: [
-				{
-					title: "Open-Source Circuit Radiation Effects (OSCRE) Simulation Framework: Design and Applications",
-					venue: "ISCAS 2025",
-					summary: "ISCAS 2025 paper on the OSCRE radiation-effects simulation framework.",
-					href: "https://dblp.org/rec/conf/iscas/LambertANAPGWC25"
-				}
-			],
+			publications: [oscrePaper],
 			practices: {
 				patent: {
 					label: "Current role",
@@ -129,8 +130,8 @@ export const useMainStore = defineStore("main", {
 					summary:
 						"Led prototype architecture for a rental-based backcountry search-and-rescue device concept.",
 					highlights: [
-						"Defined the device architecture and directed prototype development.",
-						"Explored SOS and non-emergency alerts, location reporting, and responder support intended to shorten time-to-help."
+						"Led the design of a backcountry device prototype for location reports and emergency alerts.",
+						"Explored ways to send non-emergency updates and support search-and-rescue teams."
 					]
 				},
 				{
@@ -142,21 +143,21 @@ export const useMainStore = defineStore("main", {
 					summary:
 						"Built sensing-hardware and analysis tooling for non-invasive glucose-monitoring research.",
 					highlights: [
-						"Built MATLAB and Python analysis pipelines to compare experiments and refine a research prototype.",
-						"Integrated sensing hardware and developed signal-processing and calibration workflows for lab testing."
+						"Built MATLAB and Python tools to compare lab measurements from a non-invasive glucose-monitoring prototype.",
+						"Integrated sensors and developed signal processing and calibration methods for lab tests."
 					]
 				},
 				{
 					category: "engineering",
 					title: "IMMERSE Summer Researcher",
+					publication: oscrePaper,
 					organization: "Purdue SCALE x Brigham Young University",
 					timeframe: "Summer 2024",
 					location: "Provo, UT",
 					summary: "Implemented simulation tooling for radiation-effects analysis in analog circuits.",
 					highlights: [
 						"Co-authored the ISCAS 2025 paper on the OSCRE radiation-effects simulation framework.",
-						"Implemented Xschem and Ngspice workflows within the OSCRE simulation framework.",
-						"Documented repeatable setup and analysis workflows for collaborators."
+						"Implemented Xschem and Ngspice workflows and documented setup and analysis for collaborators."
 					]
 				},
 				{
@@ -221,12 +222,12 @@ export const useMainStore = defineStore("main", {
 					],
 					links: [
 						{
-							label: "DBLP record",
-							href: "https://dblp.org/rec/conf/iscas/LambertANAPGWC25"
+							label: "IEEE paper",
+							href: `https://doi.org/${oscrePaper.doi}`
 						},
 						{
-							label: "IEEE paper",
-							href: "https://doi.org/10.1109/ISCAS56072.2025.11043386"
+							label: "OSCRE code",
+							href: "https://github.com/Jacoba1100254352/OSCRE"
 						}
 					]
 				},

@@ -4,7 +4,6 @@ import { useMainStore } from "~/stores";
 
 const store = useMainStore();
 const profile = computed(() => store.userProfile);
-const teachingProfile = computed(() => profile.value.profiles.find(item => item.label === "Teaching site")!);
 const emailParts = computed(() => profile.value.email.split("@"));
 const copyStatus = ref("");
 
@@ -29,14 +28,12 @@ async function copyEmail() {
 			>
 			<p>{{ profile.location }} · I usually respond within two business days.</p>
 			<div class="button-row">
-				<a class="button-primary" :href="`mailto:${profile.email}`">Email Jacob</a>
 				<button class="button-secondary" type="button" @click="copyEmail">Copy address</button>
 				<span class="copy-status" role="status">{{ copyStatus }}</span>
 			</div>
 		</section>
 		<p class="contact-guidance">
-			For lessons, include the subject, goals and availability.
-			<a :href="teachingProfile.href" rel="noopener" target="_blank">Lesson details</a>
+			<RouterLink class="section-link" to="/classes">Private lessons and scheduling</RouterLink>
 		</p>
 		<p class="professional-boundary">
 			My patent-related work is performed through Meunier Carlin & Curfman. This personal site is not an offer of
@@ -66,17 +63,19 @@ async function copyEmail() {
 }
 
 .email-address {
-	color: var(--color-text);
+	color: var(--color-accent);
 	font-family: var(--font-display);
 	font-size: clamp(1.35rem, 4vw, 1.9rem);
 	font-weight: 700;
 	line-height: 1.25;
 	overflow-wrap: anywhere;
-	text-decoration: none;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
 }
 
 .email-address:hover {
-	color: var(--color-accent);
+	text-decoration-thickness: 2px;
 }
 
 .contact-card p {
@@ -84,8 +83,8 @@ async function copyEmail() {
 }
 
 .contact-card .button-row {
-	align-items: center;
-	margin-top: 0.5rem;
+	align-self: flex-start;
+	flex-direction: row;
 }
 
 .copy-status {
@@ -97,11 +96,6 @@ async function copyEmail() {
 .professional-boundary {
 	color: var(--color-text-muted);
 	max-width: var(--text-measure);
-}
-
-.contact-guidance a {
-	color: var(--color-accent);
-	font-weight: 600;
 }
 
 .professional-boundary {
