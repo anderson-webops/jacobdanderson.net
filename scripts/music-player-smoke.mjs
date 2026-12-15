@@ -104,7 +104,7 @@ export async function checkMusic(page, origin, port, output) {
 			}, {}, first);
 			await page.click(shuffle);
 			assert.equal(await page.$("audio"), null);
-			await page.setViewport({ width: 768, height: 900 });
+			await page.setViewport({ width: 768, height: 900, isMobile: standalone, hasTouch: standalone });
 			assert.ok(await page.evaluate(() => {
 				document.documentElement.style.fontSize = "200%";
 				return document.documentElement.scrollWidth <= innerWidth && document.querySelector(".track").clientWidth > 300;

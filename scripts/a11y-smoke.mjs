@@ -651,6 +651,15 @@ async function checkProjectNavigation(browser) {
 		assert.ok(await page.evaluate(() => document.activeElement.matches("#industrial-drill-monitoring details[open] summary")));
 		await page.goBack();
 		await page.waitForFunction(() => document.activeElement.matches(".feature-card a[href$=\"#industrial-drill-monitoring\"]"));
+		await page.goto(`${baseUrl}/experience`, { waitUntil: "networkidle0" });
+		const paper = "a[href$=\"#oscre-circuit-simulation\"]";
+		assert.equal(await page.$eval(paper, link => link.checkVisibility()), false);
+		await page.focus(`details:has(${paper}) summary`);
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		assert.ok(await page.$eval(paper, link => link.checkVisibility() && document.activeElement === link));
+		await page.keyboard.press("Enter");
+		await page.waitForFunction(() => document.activeElement.matches("#oscre-circuit-simulation h2"));
 		await page.goto(`${baseUrl}/other-projects`, { waitUntil: "networkidle0" });
 		const anchor = "#operation-opportunity";
 		await page.$eval(anchor, card => card.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -675,7 +684,7 @@ async function checkKeyboard(browser, route) {
 	try {
 		await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle0" });
 		const count = await page.evaluate(() => [...document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]
-			.filter(element => element.tabIndex >= 0 && !element.disabled && element.getClientRects().length && getComputedStyle(element).visibility !== "hidden")
+			.filter(element => element.tabIndex >= 0 && !element.disabled && element.checkVisibility({ visibilityProperty: true }))
 			.length);
 		const reached = new Set();
 		for (let index = 0; index < count; index++) {
