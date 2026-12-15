@@ -28,8 +28,8 @@ const workingLanguages = computed(() =>
 					<section aria-labelledby="beyond-heading">
 						<h2 id="beyond-heading">Beyond the firm</h2>
 						<p>
-							I work in technical operations at AudioT and teach programming, math, science and Spanish
-							through <RouterLink to="/classes">Classes with Jacob</RouterLink>.
+							I work in technical operations at AudioT and teach private lessons through
+							<RouterLink class="inline-link" to="/classes">Classes with Jacob</RouterLink>.
 						</p>
 					</section>
 					<RouterLink class="section-link" to="/extra">Galleries, music &amp; games</RouterLink>
@@ -53,6 +53,7 @@ const workingLanguages = computed(() =>
 
 <style scoped>
 .about-page {
+	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-section);
@@ -120,7 +121,9 @@ const workingLanguages = computed(() =>
 	.about-page {
 		gap: 2rem;
 	}
+}
 
+@container (max-width: 51rem) {
 	.about-layout {
 		grid-template-columns: minmax(0, 1fr);
 	}

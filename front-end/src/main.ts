@@ -88,6 +88,12 @@ export const createApp = ViteSSG(
 		base: import.meta.env.BASE_URL,
 		scrollBehavior(to, from, savedPosition) {
 			if (savedPosition && /^\/other-projects\/?$/.test(to.path)) return restoreProjectIndex(savedPosition);
+			if (savedPosition && to.path === "/" && /^\/projects\/?$/.test(from.path) && from.hash) {
+				const links = document.querySelectorAll<HTMLAnchorElement>(".feature-card a");
+				Array.from(links)
+					.find(link => link.hash === from.hash)
+					?.focus({ preventScroll: true });
+			}
 			if (savedPosition) return savedPosition;
 			if (to.path === from.path && !to.hash && to.query.category !== from.query.category) return false;
 			if (to.hash) {

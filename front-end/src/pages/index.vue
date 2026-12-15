@@ -63,6 +63,7 @@ const currentRole = computed(() => profile.value.experience.find(item => item.ca
 
 <style scoped>
 .landing {
+	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-section);
@@ -169,7 +170,9 @@ const currentRole = computed(() => profile.value.experience.find(item => item.ca
 	.landing {
 		gap: 2rem;
 	}
+}
 
+@container (max-width: 51rem) {
 	.hero {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1.125rem;

@@ -53,7 +53,13 @@ useProjectIndexScroll(loadVisibility);
 		</div>
 
 		<template v-else>
-			<nav v-if="total" aria-label="Filter projects by category" class="filters">
+			<nav
+				v-if="total"
+				id="project-filters"
+				aria-label="Filter projects by category"
+				class="filters"
+				tabindex="-1"
+			>
 				<button :aria-pressed="!selected" class="filter-button" type="button" @click="filterBy()">
 					All ({{ total }})
 				</button>
@@ -77,8 +83,14 @@ useProjectIndexScroll(loadVisibility);
 			</p>
 
 			<section v-for="group in visibleGroups" :key="group.id" :aria-labelledby="group.id">
-				<h2 :id="group.id">{{ group.category }}</h2>
-				<article v-for="project in group.projects" :id="project.slug" :key="project.slug" class="project-card">
+				<h2 :id="group.id" tabindex="-1">{{ group.category }}</h2>
+				<article
+					v-for="project in group.projects"
+					:id="project.slug"
+					:key="project.slug"
+					class="project-card"
+					tabindex="-1"
+				>
 					<div>
 						<h3>{{ project.name }}</h3>
 						<p class="timeframe">{{ project.status }} · {{ project.timeframe }}</p>
@@ -97,6 +109,7 @@ useProjectIndexScroll(loadVisibility);
 						</div>
 					</div>
 				</article>
+				<a class="inline-link filter-link" href="#project-filters">Back to filters</a>
 			</section>
 		</template>
 	</div>
@@ -112,6 +125,13 @@ useProjectIndexScroll(loadVisibility);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
+}
+
+.filter-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: 0.95rem;
 }
 
 .filter-button {

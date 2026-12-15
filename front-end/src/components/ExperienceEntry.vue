@@ -14,6 +14,7 @@ const props = withDefaults(
 
 const place = computed(() => props.item.location || props.item.workFormat);
 const showSummary = computed(() => props.collapsible || !props.item.highlights.length);
+const details = computed(() => props.item.highlights.filter(highlight => highlight !== props.item.summary));
 </script>
 
 <template>
@@ -28,22 +29,27 @@ const showSummary = computed(() => props.collapsible || !props.item.highlights.l
 				<p v-if="item.progression" class="entry-progression">{{ item.progression }}</p>
 			</header>
 			<p v-if="showSummary" class="entry-summary">{{ item.summary }}</p>
-			<details v-if="collapsible && item.highlights.length" class="disclosure" :open="open">
+			<details v-if="collapsible && details.length" class="disclosure" :open="open">
 				<summary tabindex="0">
 					<span class="when-closed">Show highlights</span><span class="when-open">Hide highlights</span>
 					<span class="visually-hidden"> for {{ item.title }} at {{ item.organization }}</span>
 				</summary>
 				<ul class="bullet-list">
-					<li v-for="highlight in item.highlights" :key="highlight">{{ highlight }}</li>
+					<li v-for="highlight in details" :key="highlight">{{ highlight }}</li>
 				</ul>
+				<RouterLink v-if="item.publication" class="section-link" to="/projects#oscre-circuit-simulation">
+					OSCRE paper and code
+				</RouterLink>
 			</details>
-			<ul v-else-if="item.highlights.length" class="bullet-list">
+			<ul v-else-if="!collapsible && item.highlights.length" class="bullet-list">
 				<li v-for="highlight in item.highlights" :key="highlight">{{ highlight }}</li>
 			</ul>
 			<p v-if="compact && item.publication" class="publication">
 				<cite>{{ item.publication.title }}</cite>. {{ item.publication.venue }}.
-				<a :href="`https://doi.org/${item.publication.doi}`">DOI: {{ item.publication.doi }}</a>
-				· <a :href="item.publication.href">DBLP record</a>
+				<a class="inline-link" :href="`https://doi.org/${item.publication.doi}`"
+					>DOI: {{ item.publication.doi }}</a
+				>
+				· <a class="inline-link" :href="item.publication.href">DBLP record</a>
 			</p>
 		</div>
 	</article>
@@ -109,8 +115,12 @@ const showSummary = computed(() => props.collapsible || !props.item.highlights.l
 	max-width: var(--text-measure);
 }
 
-.entry-summary:has(+ .disclosure[open]) {
+.current-entry .entry-summary:has(+ .disclosure[open]) {
 	display: none;
+}
+
+.disclosure .section-link {
+	margin-top: 0.75rem;
 }
 
 .publication {

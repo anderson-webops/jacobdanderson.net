@@ -128,6 +128,7 @@ function printResume() {
 
 <style scoped>
 .resume-page {
+	container-type: inline-size;
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
@@ -302,14 +303,16 @@ function printResume() {
 	font-size: 0.9rem;
 }
 
-@media (max-width: 900px) {
+@container (max-width: 53rem) {
 	.resume-body {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
 	}
 }
 
 @media print {
 	.resume-page {
+		container-type: normal;
 		display: block;
 	}
 

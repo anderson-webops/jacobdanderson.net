@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-const subjects = ["Programming", "Web development", "Game design", "Embedded systems", "Circuits", "Math", "Spanish"];
+const subjects = ["Web development", "Game design", "Embedded systems", "Circuits"];
+const requestBody = encodeURIComponent("Subject: \r\nLesson length: \r\nGoals: \r\nAvailability: ");
+const lessonEmail = `mailto:classes@jacobdanderson.net?subject=Lesson%20request&body=${requestBody}`;
 </script>
 
 <template>
@@ -7,10 +9,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 		<section class="hero">
 			<div class="hero-copy">
 				<h1>Private lessons</h1>
-				<p>
-					One-on-one programming, math, science and Spanish lessons for students from grade school through
-					adulthood.
-				</p>
+				<p>Programming, math, science and Spanish for students from grade school through adulthood.</p>
 			</div>
 			<div class="rate-card">
 				<dl class="rates">
@@ -25,26 +24,21 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 						<dd class="slot">Book 60 min</dd>
 					</div>
 				</dl>
-				<p class="booking-note">
-					I leave a 10-minute buffer at the end of the hour in case we need to finish up.
-				</p>
+				<p class="booking-note">The hour includes a 10-minute buffer if we need to finish up.</p>
+				<div class="button-row">
+					<a class="button-primary" href="https://scheduler.classes.jacobdanderson.net/">Open scheduler</a>
+					<a class="button-secondary" :href="lessonEmail">Request by email</a>
+				</div>
 				<ul class="rate-terms">
-					<li>Free consultation before the first lesson to discuss goals, schedule, and fit.</li>
-					<li>Pay only for completed classes. Missed or canceled sessions are not billed.</li>
+					<li>Free consultation before your first lesson to discuss goals, schedule and fit.</li>
+					<li>Pay only for completed lessons. Missed or canceled sessions are not billed.</li>
 				</ul>
 			</div>
 			<div class="lesson-links">
-				<div class="button-row">
-					<a class="button-primary" href="https://scheduler.classes.jacobdanderson.net/">Open scheduler</a>
-					<a class="button-secondary" href="mailto:classes@jacobdanderson.net?subject=Lesson%20request">
-						Request by email
-					</a>
-				</div>
-				<p>Include the subject, lesson length, goals and availability in your email.</p>
 				<ul class="subjects" aria-label="Subjects">
 					<li v-for="subject in subjects" :key="subject">{{ subject }}</li>
 				</ul>
-				<a class="section-link" href="https://classes.jacobdanderson.net/">Explore subjects</a>
+				<a class="section-link" href="https://classes.jacobdanderson.net/#subjects-title">Explore subjects</a>
 			</div>
 		</section>
 
@@ -92,8 +86,9 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 	gap: 1rem;
 }
 
-.lesson-links p {
-	color: var(--color-text-muted);
+.rate-card .button-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 }
 
 .subjects {
@@ -107,7 +102,7 @@ const subjects = ["Programming", "Web development", "Game design", "Embedded sys
 
 @container (min-width: 51rem) {
 	.hero {
-		grid-template-columns: minmax(0, 1fr) 20rem;
+		grid-template-columns: minmax(0, 1fr) 23rem;
 		grid-template-rows: auto 1fr;
 	}
 

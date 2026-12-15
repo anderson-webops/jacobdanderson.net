@@ -15,10 +15,12 @@ const shuffledTrack = computed(() =>
 );
 let remaining: string[] = [];
 const groups = computed(() =>
-	musicSections.map(section => ({
-		...section,
-		tracks: tracks.value.filter(track => track.section === section.id)
-	}))
+	musicSections.map(section => {
+		const songs = tracks.value.filter(track => track.section === section.id);
+		const playable = songs.filter(track => track.audio);
+		const shuffleLabel = playable.length === songs.length ? "Shuffle" : `Shuffle ${playable.length}`;
+		return { ...section, tracks: songs, playable, shuffleLabel };
+	})
 );
 let request: AbortController | undefined;
 onMounted(async () => {
@@ -75,7 +77,7 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 		stopShuffle();
 		return;
 	}
-	remaining = songs.filter(song => song.audio).map(song => song.id);
+	remaining = songs.map(song => song.id);
 	for (let index = remaining.length - 1; index > 0; index--) {
 		const other = Math.floor(Math.random() * (index + 1));
 		[remaining[index], remaining[other]] = [remaining[other]!, remaining[index]!];
@@ -113,14 +115,14 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 					<div class="section-heading">
 						<h2 :id="group.id" tabindex="-1">{{ group.label }}</h2>
 						<button
-							v-if="group.tracks.some(track => track.audio)"
+							v-if="group.playable.length"
 							class="shuffle"
 							type="button"
-							:aria-label="`Shuffle ${group.label}`"
+							:aria-label="`${group.shuffleLabel} ${group.label}`"
 							:aria-pressed="shuffleSection === group.id"
-							@click="shuffle(group.id, group.tracks)"
+							@click="shuffle(group.id, group.playable)"
 						>
-							Shuffle
+							{{ group.shuffleLabel }}
 						</button>
 					</div>
 					<template v-if="shuffleSection === group.id && shuffledTrack">
@@ -138,6 +140,7 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 									String(index + 1).padStart(2, "0")
 								}}</span>
 								<button
+									v-if="track.audio"
 									class="track"
 									type="button"
 									:aria-expanded="!shuffleSection && active === track.id"
@@ -151,9 +154,21 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 								>
 									{{ track.title }}
 								</button>
+								<a
+									v-else
+									class="track"
+									:href="track.permalink"
+									:aria-label="`${track.title} on SoundCloud`"
+									:aria-describedby="`year-${track.id} duration-${track.id}`"
+								>
+									{{ track.title }}
+								</a>
 								<span :id="`year-${track.id}`" class="year">{{ musicYear(track) }}</span>
 								<span :id="`duration-${track.id}`" class="time">{{ musicTime(track.seconds) }}</span>
-								<span class="play-mark" aria-hidden="true">{{ active === track.id ? "■" : "▶" }}</span>
+								<span v-if="!track.audio" class="external-mark" aria-hidden="true">↗</span>
+								<span v-else class="play-mark" aria-hidden="true">{{
+									active === track.id ? "■" : "▶"
+								}}</span>
 							</div>
 							<MusicTrackPlayer
 								v-if="!shuffleSection && active === track.id"
@@ -221,6 +236,7 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 	padding: 0.45rem 0;
 }
 .library {
+	container-type: inline-size;
 	min-width: 0;
 }
 .section-index {
@@ -303,16 +319,19 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 	position: absolute;
 	inset: 0;
 }
+.external-mark,
 .play-mark {
 	text-align: center;
-	font-size: 0.74rem;
 	color: var(--color-accent-strong);
+}
+.play-mark {
+	font-size: 0.74rem;
 }
 .track-row:hover,
 .selected {
 	background: var(--color-accent-soft);
 }
-@media (max-width: 680px) {
+@container (max-width: 43rem) {
 	.listening-room {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
@@ -337,17 +356,18 @@ function shuffle(section: MusicTrack["section"], songs: MusicTrack[]) {
 		padding-inline: 0.25rem;
 	}
 }
-@container (max-width: 18rem) {
+@container (max-width: 22rem) {
 	.sleeve {
 		flex-wrap: wrap;
 	}
 	.track-row {
-		grid-template-columns: 2ch 1fr auto auto;
+		grid-template-columns: 2ch minmax(0, 1fr) auto 1.4rem;
 		gap: 0.25rem 0.5rem;
 	}
 	.track {
 		grid-column: 2 / 4;
 	}
+	.external-mark,
 	.play-mark {
 		grid-area: 1 / 4;
 	}

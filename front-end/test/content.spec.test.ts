@@ -58,6 +58,11 @@ describe("focused public content", () => {
 		expect(wrapper.get(".current-entry details").attributes("open")).toBeDefined();
 		expect(disclosures.filter(details => details.attributes("open") !== undefined)).toHaveLength(1);
 		expect(wrapper.findAll("summary").every(summary => summary.attributes("tabindex") === "0")).toBe(true);
+		const summaries = wrapper.findAll(".entry-summary").map(summary => summary.text());
+		expect(summaries).toContainEqual(expect.stringContaining("Co-authored the ISCAS 2025 paper"));
+		expect(summaries).toContainEqual(expect.stringContaining("Bluetooth demo for Epiroc"));
+		expect(wrapper.get('details a[href="/projects#oscre-circuit-simulation"]').text()).toBe("OSCRE paper and code");
+		expect(wrapper.text().match(/Co-authored the ISCAS 2025 paper/g)).toHaveLength(1);
 		wrapper.unmount();
 	});
 
@@ -91,7 +96,14 @@ describe("focused public content", () => {
 		expect(wrapper.get(".page-intro a").attributes("href")).toBe("/other-projects");
 		expect(wrapper.get(".description").text()).toMatch(/co-authored/i);
 		expect(wrapper.findAll(".description")[1]!.text()).toContain("Epiroc");
-		expect(wrapper.findAll(".artifact-links a").map(link => link.text())).toEqual(["IEEE paper", "OSCRE code"]);
+		expect(wrapper.findAll(".artifact-links a").map(link => link.text())).toEqual([
+			"IEEE paper",
+			"OSCRE code",
+			"Calibration code"
+		]);
+		expect(wrapper.get("#glucose-monitoring-research a").attributes("href")).toBe(
+			"https://github.com/Jacoba1100254352/Calibration-Programs"
+		);
 		for (const card of wrapper.findAll(".project-card")) {
 			expect(card.get("summary").text()).toContain(card.get("h2").text());
 			expect(card.find("details .description").exists()).toBe(false);
@@ -131,7 +143,10 @@ describe("focused public content", () => {
 		for (const phrase of ["math", "Free consultation", "Missed or canceled sessions are not billed"]) {
 			expect(wrapper.text()).toContain(phrase);
 		}
-		expect(wrapper.findAll(".subjects li")).toHaveLength(7);
+		expect(wrapper.get(".subjects").text()).toContain("Embedded systems");
+		expect(wrapper.get(".section-link").attributes("href")).toBe(
+			"https://classes.jacobdanderson.net/#subjects-title"
+		);
 		wrapper.unmount();
 	});
 
@@ -142,12 +157,14 @@ describe("focused public content", () => {
 			["25-minute lesson", "$20", "Book 30 min"],
 			["50-minute lesson", "$40", "Book 60 min"]
 		]);
-		expect(wrapper.get(".booking-note").text()).toContain("10-minute buffer at the end of the hour");
+		expect(wrapper.get(".booking-note").text()).toContain("10-minute buffer");
 		expect(wrapper.text().indexOf("$40")).toBeLessThan(wrapper.text().indexOf("Open scheduler"));
+		expect(wrapper.text().indexOf("Request by email")).toBeLessThan(wrapper.text().indexOf("Free consultation"));
 		expect(wrapper.get(".button-primary").attributes("href")).toBe("https://scheduler.classes.jacobdanderson.net/");
-		expect(wrapper.get(".button-secondary").attributes("href")).toBe(
-			"mailto:classes@jacobdanderson.net?subject=Lesson%20request"
-		);
+		const email = new URL(wrapper.get(".button-secondary").attributes("href")!);
+		expect(email.pathname).toBe("classes@jacobdanderson.net");
+		expect(email.searchParams.get("subject")).toBe("Lesson request");
+		expect(email.searchParams.get("body")).toBe("Subject: \r\nLesson length: \r\nGoals: \r\nAvailability: ");
 		wrapper.unmount();
 	});
 
@@ -187,6 +204,7 @@ describe("visibility page states", () => {
 		expect(wrapper.get('[role="status"] .visually-hidden').text()).toBe("30 projects");
 		expect(wrapper.findAll(".project-card").some(card => card.text().includes("OSCRE"))).toBe(false);
 		expect(wrapper.findAll("section h2")).toHaveLength(6);
+		expect(wrapper.findAll('section a[href="#project-filters"]')).toHaveLength(6);
 		await wrapper
 			.findAll(".filter-button")
 			.find(button => button.text() === "Software & games (3)")!

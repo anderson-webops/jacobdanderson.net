@@ -37,4 +37,16 @@ await fetchChecked("/api/readyz");
 await fetchChecked("/_dbinfo", 404);
 await fetchChecked("/accounts/me", 404);
 
+for (const alias of ["/teaching", "/teaching/"]) {
+	const response = await fetchChecked(`${alias}?from=portfolio`, 308);
+	const destination = new URL(response.headers.get("location") || "", baseUrl);
+	if (destination.href !== new URL("/classes/?from=portfolio", baseUrl).href) {
+		throw new Error(`${alias} must redirect to the teaching page and preserve the query.`);
+	}
+}
+const missing = await (await fetchChecked("/missing/portfolio-page", 404)).text();
+if (!missing.includes("Page not found") || !missing.includes("Return home")) {
+	throw new Error("Missing pages must include the portfolio's recovery links.");
+}
+
 process.stdout.write(`Live smoke ok: ${baseUrl.origin}\n`);

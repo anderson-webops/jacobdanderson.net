@@ -27,9 +27,13 @@ export async function restoreProjectIndex(saved: { top: number; left: number }) 
 	if (pending !== request || !loaded) return false;
 	if (bookmark && Math.abs(bookmark.scroll - saved.top) < 2) {
 		const card = document.getElementById(bookmark.id);
-		if (card) return { el: card, top: bookmark.offset, behavior: "instant" as const };
+		if (card) {
+			card.focus({ preventScroll: true });
+			return { el: card, top: bookmark.offset, behavior: "instant" as const };
+		}
 		const heading = document.getElementById(bookmark.group);
 		if (heading) {
+			heading.focus({ preventScroll: true });
 			heading.scrollIntoView({ block: "start", behavior: "instant" });
 			return false;
 		}

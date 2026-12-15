@@ -115,7 +115,7 @@ async function open(photo: GalleryItem, event: MouseEvent) {
 	await nextTick();
 	if (!viewer.value || viewer.value.open) return;
 	viewer.value.showModal();
-	scrollLock = document.body.style.overflow;
+	scrollLock ??= document.body.style.overflow;
 	document.body.style.overflow = "hidden";
 }
 function unlockScroll() {
@@ -124,6 +124,7 @@ function unlockScroll() {
 	scrollLock = undefined;
 }
 function onClose() {
+	if (viewer.value?.open) return;
 	unlockScroll();
 	activeId.value = undefined;
 	trigger?.focus({ preventScroll: true });
@@ -134,8 +135,8 @@ async function move(offset: number) {
 	if (offset === 1 && activeIndex.value === photos.value.length - 1 && cursor.value) {
 		if (!(await loadNext()) || activeId.value !== original) return;
 	}
-	const count = photos.value.length;
-	if (count > 1) activeId.value = photos.value[(activeIndex.value + offset + count) % count]?.id;
+	const next = photos.value[activeIndex.value + offset];
+	if (next) activeId.value = next.id;
 }
 function onKey(event: KeyboardEvent) {
 	if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -312,9 +313,13 @@ onBeforeUnmount(() => {
 						immediate
 					/>
 				</div>
-				<div v-if="photos.length > 1" class="viewer-navigation">
-					<button type="button" @click="move(-1)">Previous {{ imageLabel }}</button>
-					<button type="button" @click="move(1)">Next {{ imageLabel }}</button>
+				<div v-if="photos.length > 1 || cursor" class="viewer-navigation">
+					<button type="button" :disabled="activeIndex === 0" @click="move(-1)">
+						Previous {{ imageLabel }}
+					</button>
+					<button type="button" :disabled="activeIndex === photos.length - 1 && !cursor" @click="move(1)">
+						Next {{ imageLabel }}
+					</button>
 				</div>
 			</div>
 		</dialog>
@@ -409,6 +414,11 @@ onBeforeUnmount(() => {
 	min-height: 44px;
 	border-radius: 6px;
 	border: 1px solid currentColor;
+}
+
+.photo-viewer button:disabled {
+	opacity: 0.55;
+	cursor: default;
 }
 
 .photo-viewer {

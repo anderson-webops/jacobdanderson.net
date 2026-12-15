@@ -40,7 +40,7 @@ onBeforeUnmount(stopAudio);
 			@error="failed = true"
 		/>
 		<p v-if="failed" role="alert">This recording couldn’t be loaded.</p>
-		<div v-if="!track.audio && track.permalink" class="sources">
+		<div v-if="failed && track.permalink" class="sources">
 			<a :href="track.permalink">Listen on SoundCloud ↗</a>
 		</div>
 	</div>

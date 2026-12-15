@@ -119,11 +119,20 @@ describe("music library", () => {
 		await flushPromises();
 		expect(wrapper.findAll("h2").map(heading => heading.text())).toEqual(["Finished", "In Progress", "Older"]);
 		expect(wrapper.find("audio, iframe").exists()).toBe(false);
+		const external = tracks.filter(track => !track.audio);
+		expect(external.length).toBeGreaterThan(0);
+		for (const song of external) {
+			expect(wrapper.get(`a.track[aria-label="${song.title} on SoundCloud"]`).attributes("href")).toBe(
+				song.permalink
+			);
+			expect(wrapper.find(`button[aria-label="Play ${song.title}"]`).exists()).toBe(false);
+		}
 		await wrapper.get(`button[aria-label="Play ${published.title}"]`).trigger("click");
 		expect(wrapper.get("audio").attributes("src")).toBe(`/music-library/audio/${published.audio}`);
 		expect(wrapper.find("iframe").exists()).toBe(false);
 		await wrapper.get("audio").trigger("error");
 		expect(wrapper.get("[role=alert]").text()).toMatch(/couldn’t be loaded/);
+		expect(wrapper.get(".sources a").attributes("href")).toBe(published.permalink);
 		await wrapper.get(`button[aria-label="Play ${local.title}"]`).trigger("click");
 		expect(wrapper.findAll("audio, iframe")).toHaveLength(1);
 		expect(wrapper.find("[role=alert]").exists()).toBe(false);
@@ -147,7 +156,8 @@ describe("music library", () => {
 		const wrapper = mount(MusicRoom);
 		await flushPromises();
 		expect(wrapper.get(`#year-${local.id}`).text()).toBe("2024");
-		const shuffle = wrapper.get('button[aria-label="Shuffle In Progress"]');
+		const shuffle = wrapper.get('button[aria-label="Shuffle 2 In Progress"]');
+		expect(shuffle.text()).toBe("Shuffle 2");
 		await shuffle.trigger("click");
 		expect(shuffle.attributes("aria-pressed")).toBe("true");
 		const player = wrapper.get("audio");

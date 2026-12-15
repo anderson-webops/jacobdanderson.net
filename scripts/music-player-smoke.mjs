@@ -86,11 +86,9 @@ export async function checkMusic(page, origin, port, output) {
 			});
 			assert.ok(controls);
 			await page.waitForFunction(() => document.querySelector("audio")?.currentTime >= 1.4);
-			await page.click(`button[aria-label="Play ${published.title}"]`);
-			await page.waitForSelector(".sources a");
-			assert.equal(await page.$("iframe, audio"), null);
-			assert.equal(await page.$eval(".sources a", anchor => anchor.href), published.permalink);
-			await page.click(`button[aria-label="Close player for ${published.title}"]`);
+			await page.click(`button[aria-label="Close player for ${local.title}"]`);
+			assert.equal(await page.$(`button[aria-label="Play ${published.title}"]`), null);
+			assert.equal(await page.$eval(`a.track[href="${published.permalink}"]`, anchor => anchor.getAttribute("aria-label")), `${published.title} on SoundCloud`);
 			assert.equal(await page.$("audio, iframe"), null);
 			assert.equal(await page.$eval(`#year-${local.id}`, node => node.textContent), "2026");
 			const shuffle = "button[aria-label=\"Shuffle In Progress\"]";
@@ -106,6 +104,11 @@ export async function checkMusic(page, origin, port, output) {
 			}, {}, first);
 			await page.click(shuffle);
 			assert.equal(await page.$("audio"), null);
+			await page.setViewport({ width: 768, height: 900 });
+			assert.ok(await page.evaluate(() => {
+				document.documentElement.style.fontSize = "200%";
+				return document.documentElement.scrollWidth <= innerWidth && document.querySelector(".track").clientWidth > 300;
+			}), "Keep song titles and actions readable at 200% text");
 			assert.ok(activity.audio > start.audio && activity.widgets === 0);
 		}
 		return activity;

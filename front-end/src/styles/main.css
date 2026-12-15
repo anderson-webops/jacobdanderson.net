@@ -248,6 +248,16 @@ p {
 	box-shadow: var(--shadow-card);
 }
 
+.inline-link {
+	color: var(--color-accent);
+	text-decoration: underline;
+	text-underline-offset: 0.17em;
+}
+
+.inline-link:hover {
+	color: var(--color-accent-strong);
+}
+
 .section-link {
 	display: inline-flex;
 	align-items: center;

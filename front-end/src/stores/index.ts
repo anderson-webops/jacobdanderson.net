@@ -7,6 +7,9 @@ const oscrePaper = {
 	href: "https://dblp.org/rec/conf/iscas/LambertANAPGWC25"
 };
 
+const oscreResult = "Co-authored the ISCAS 2025 paper on simulating radiation effects in analog circuits.";
+const drillResult = "Built a Bluetooth demo for Epiroc that displayed drill temperature and pressure.";
+
 export interface ExperienceRecord {
 	category: "patent" | "engineering" | "instruction" | "leadership";
 	title: string;
@@ -141,7 +144,7 @@ export const useMainStore = defineStore("main", {
 					timeframe: "Sep 2022 – Oct 2024",
 					location: "Provo, UT",
 					summary:
-						"Built sensing-hardware and analysis tooling for non-invasive glucose-monitoring research.",
+						"Integrated sensors and compared lab readings for a non-invasive glucose monitor prototype.",
 					highlights: [
 						"Built MATLAB and Python tools to compare lab measurements from a non-invasive glucose-monitoring prototype.",
 						"Integrated sensors and developed signal processing and calibration methods for lab tests."
@@ -154,9 +157,9 @@ export const useMainStore = defineStore("main", {
 					organization: "Purdue SCALE x Brigham Young University",
 					timeframe: "Summer 2024",
 					location: "Provo, UT",
-					summary: "Implemented simulation tooling for radiation-effects analysis in analog circuits.",
+					summary: oscreResult,
 					highlights: [
-						"Co-authored the ISCAS 2025 paper on the OSCRE radiation-effects simulation framework.",
+						oscreResult,
 						"Implemented Xschem and Ngspice workflows and documented setup and analysis for collaborators."
 					]
 				},
@@ -166,9 +169,9 @@ export const useMainStore = defineStore("main", {
 					organization: "Epiroc Senior Project",
 					timeframe: "Jan 2024 – Apr 2024",
 					location: "Provo, UT",
-					summary: "Built an operator-facing telemetry workflow for an industrial drill monitoring capstone.",
+					summary: drillResult,
 					highlights: [
-						"Delivered a working operator-facing monitoring demo for Epiroc sponsor review.",
+						drillResult,
 						"Integrated Bluetooth Low Energy (BLE) updates and I2C sensor communication for temperature and pressure telemetry."
 					]
 				},
@@ -255,7 +258,12 @@ export const useMainStore = defineStore("main", {
 					results: [
 						"I developed signal-processing and calibration workflows to compare experimental runs at BYU."
 					],
-					links: []
+					links: [
+						{
+							label: "Calibration code",
+							href: "https://github.com/Jacoba1100254352/Calibration-Programs"
+						}
+					]
 				},
 				{
 					name: "Stride Search-and-Rescue Device Concept",

@@ -497,8 +497,16 @@ async function checkScrollingGallery(browser, gallery, width) {
 		const initial = await viewer();
 		assert.equal(initial.position, initial.count === firstBatch ? first : `${first} of ${firstBatch + 4}`);
 		assert.ok(await page.$eval("dialog img", image => !image.src.includes("preview=")));
+		assert.ok(await page.$(".viewer-navigation button:first-child:disabled"));
+		await page.keyboard.press("ArrowLeft");
+		assert.equal((await viewer()).position, initial.position);
 		await page.keyboard.press("ArrowRight");
 		await page.waitForFunction(expected => document.querySelector("dialog img")?.alt === expected, {}, `Test ${label} ${photos ? 4 : 2}`);
+		const second = await viewer();
+		await page.click(".viewer-navigation button:first-child");
+		assert.equal((await viewer()).position, initial.position);
+		await page.click(".viewer-navigation button:last-child");
+		assert.equal((await viewer()).position, second.position);
 		assert.equal(await page.$eval("dialog", dialog => dialog.clientWidth), width);
 		await page.keyboard.press("Escape");
 		await page.waitForFunction(() => !document.querySelector("dialog").open && document.activeElement.matches(".lead"));
@@ -515,6 +523,12 @@ async function checkScrollingGallery(browser, gallery, width) {
 		await page.click(".lead");
 		await page.waitForSelector("dialog[open]");
 		assert.equal((await viewer()).position, `${first} of ${firstBatch + 4}`);
+		await page.keyboard.press("Escape");
+		await page.$$eval(".photo-tile", tiles => tiles.at(-1).click());
+		await page.waitForSelector("dialog[open] .viewer-navigation button:last-child:disabled");
+		const last = await viewer();
+		await page.keyboard.press("ArrowRight");
+		assert.deepEqual(await viewer(), last);
 		await page.keyboard.press("Escape");
 		console.log(`${gallery} continuous scroll at ${width}px, viewer, and 503 recovery passed (peak ${traffic.peak} image requests).`);
 	}
@@ -544,6 +558,9 @@ async function checkReadingLayout(browser, route) {
 			console.log(`reading layout ok: ${route} at ${width}px (${metrics.words} words; ${Math.round(metrics.height)}px main)`);
 
 			if (width === 320) {
+				if (route === "/classes") {
+					assert.ok(await page.$eval(".rate-card .button-secondary", link => link.getBoundingClientRect().bottom <= 640));
+				}
 				await page.addStyleTag({ content: `
 					* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 					p { margin-bottom: 2em !important; }
@@ -561,6 +578,14 @@ async function checkReadingLayout(browser, route) {
 		await page.setViewport({ width: 640, height: 450, deviceScaleFactor: 2 });
 		await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle0" });
 		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${route} fails 200% reflow`);
+		const column = new Map([["/", ".hero-copy"], ["/about", ".about-main"], ["/resume", ".resume-main"]]).get(route);
+		if (column) {
+			await page.setViewport({ width: 921, height: 900 });
+			await page.evaluate(() => {
+				document.documentElement.style.fontSize = "200%";
+			});
+			assert.ok(await page.$eval(column, node => node.clientWidth >= 700), `${route} squeezes its main column at 200% text`);
+		}
 	}
 	finally {
 		await page.close();
@@ -624,6 +649,8 @@ async function checkProjectNavigation(browser) {
 		await page.waitForFunction(() => document.activeElement.matches("#industrial-drill-monitoring h2"));
 		await page.keyboard.press("Tab");
 		assert.ok(await page.evaluate(() => document.activeElement.matches("#industrial-drill-monitoring details[open] summary")));
+		await page.goBack();
+		await page.waitForFunction(() => document.activeElement.matches(".feature-card a[href$=\"#industrial-drill-monitoring\"]"));
 		await page.goto(`${baseUrl}/other-projects`, { waitUntil: "networkidle0" });
 		const anchor = "#operation-opportunity";
 		await page.$eval(anchor, card => card.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -633,8 +660,10 @@ async function checkProjectNavigation(browser) {
 		await page.goBack();
 		await page.waitForFunction((selector, expected) => {
 			const card = document.querySelector(selector);
-			return card && Math.abs(card.getBoundingClientRect().top - expected) < 3;
+			return card && document.activeElement === card && Math.abs(card.getBoundingClientRect().top - expected) < 3;
 		}, {}, anchor, top);
+		await page.keyboard.press("Tab");
+		assert.ok(await page.evaluate(() => document.activeElement.closest("section") && window.scrollY > 0));
 	}
 	finally {
 		await page.close();
