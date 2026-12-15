@@ -2,6 +2,7 @@ import type { Db, Document, Filter } from "mongodb";
 import type { ProjectAdminAuditContext } from "../utils/adminAudit.js";
 import { Buffer } from "node:buffer";
 import { Binary, ObjectId } from "mongodb";
+import { galleryAlt } from "./galleryDescriptions.js";
 import { createPreview } from "./galleryPng.js";
 
 const PREVIEW_CACHE_BYTES = 4 * 1024 * 1024;
@@ -31,7 +32,7 @@ export type GalleryEdit = { favorite: boolean } | { visible: boolean } | { direc
 	| { targetId: string; placement: "before" | "after" } | { description: string } | { confirm: string };
 export interface GalleryStore {
 	ensureIndexes: () => Promise<void>;
-	list: (gallery: Gallery, before?: string, hidden?: boolean) => Promise<{ items: { id: string; description: string; width: number; height: number; favorite?: true }[]; next: string | null }>;
+	list: (gallery: Gallery, before?: string, hidden?: boolean) => Promise<{ items: { id: string; description: string; alt?: string; width: number; height: number; favorite?: true }[]; next: string | null }>;
 	edit: (gallery: Gallery, id: string, change: GalleryEdit, context: ProjectAdminAuditContext) => Promise<204 | 404 | 409>;
 	image: (gallery: Gallery, id: string, preview?: boolean, hidden?: boolean) => Promise<Buffer | undefined>;
 	publish: (image: Omit<ImageDocument, "_id" | "png" | "createdAt">, png: Buffer) => Promise<string>;
@@ -130,13 +131,11 @@ export function createGalleryStore(db: Db): GalleryStore {
 			}
 			pipeline.push({ $sort: { favorite: -1, orderKey: -1, _id: -1 } }, { $limit: pageSize + 1 });
 			const docs = await images.aggregate<ImageDocument>(pipeline, listOptions).toArray();
-			const items = docs.slice(0, pageSize).map(({ _id, description, width, height, favorite }) => ({
-				id: _id.toHexString(),
-				description,
-				width,
-				height,
-				...(favorite ? { favorite } : {})
-			}));
+			const items = docs.slice(0, pageSize).map(({ _id, description, width, height, favorite }) => {
+				const id = _id.toHexString();
+				const alt = galleryAlt(id, description);
+				return { id, description, width, height, ...(alt ? { alt } : {}), ...(favorite ? { favorite } : {}) };
+			});
 			return { items, next: docs.length > pageSize ? items[pageSize - 1]!.id : null };
 		},
 		async edit(gallery, id, change, context) {

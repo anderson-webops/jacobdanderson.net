@@ -43,6 +43,10 @@ const photos = computed(() => (hero.value ? [hero.value, ...side.value, ...favor
 const activeIndex = computed(() => photos.value.findIndex(photo => photo.id === activeId.value));
 const active = computed(() => photos.value[activeIndex.value]);
 const imageLabel = computed(() => (props.gallery === "photos" ? "photo" : "drawing"));
+function imageDescription(item: GalleryItem) {
+	return item.alt ?? item.description;
+}
+
 function source(photo: GalleryItem, preview = true) {
 	return `/api/gallery/${props.gallery}/${photo.id}${preview ? "?preview=1" : ""}`;
 }
@@ -200,10 +204,15 @@ onBeforeUnmount(() => {
 				class="photo-tile lead"
 				:style="{ width: tileWidth(opening?.widths[0]) }"
 				type="button"
-				:aria-label="`Enlarge: ${hero.description}`"
+				:aria-label="`Enlarge: ${imageDescription(hero)}`"
 				@click="open(hero, $event)"
 			>
-				<GalleryImage :url="source(hero)" :alt="hero.description" :width="hero.width" :height="hero.height" />
+				<GalleryImage
+					:url="source(hero)"
+					:alt="imageDescription(hero)"
+					:width="hero.width"
+					:height="hero.height"
+				/>
 			</button>
 			<div v-if="side.length" class="side-photos">
 				<button
@@ -212,12 +221,12 @@ onBeforeUnmount(() => {
 					class="photo-tile"
 					:style="{ width: tileWidth(opening?.widths[index + 1]) }"
 					type="button"
-					:aria-label="`Enlarge: ${photo.description}`"
+					:aria-label="`Enlarge: ${imageDescription(photo)}`"
 					@click="open(photo, $event)"
 				>
 					<GalleryImage
 						:url="source(photo)"
-						:alt="photo.description"
+						:alt="imageDescription(photo)"
 						:width="photo.width"
 						:height="photo.height"
 					/>
@@ -233,12 +242,12 @@ onBeforeUnmount(() => {
 				<button
 					class="photo-tile"
 					type="button"
-					:aria-label="`Enlarge: ${photo.description}`"
+					:aria-label="`Enlarge: ${imageDescription(photo)}`"
 					@click="open(photo, $event)"
 				>
 					<GalleryImage
 						:url="source(photo)"
-						:alt="photo.description"
+						:alt="imageDescription(photo)"
 						:width="photo.width"
 						:height="photo.height"
 					/>
@@ -250,12 +259,12 @@ onBeforeUnmount(() => {
 				<button
 					class="photo-tile"
 					type="button"
-					:aria-label="`Enlarge: ${photo.description}`"
+					:aria-label="`Enlarge: ${imageDescription(photo)}`"
 					@click="open(photo, $event)"
 				>
 					<GalleryImage
 						:url="source(photo)"
-						:alt="photo.description"
+						:alt="imageDescription(photo)"
 						:width="photo.width"
 						:height="photo.height"
 					/>
@@ -282,7 +291,7 @@ onBeforeUnmount(() => {
 			<div v-if="active" class="viewer-content">
 				<div class="viewer-toolbar">
 					<span aria-live="polite">{{ activeIndex + 1 }} / {{ photos.length }}</span>
-					<span class="visually-hidden" aria-live="polite">{{ active.description }}</span>
+					<span class="visually-hidden" aria-live="polite">{{ imageDescription(active) }}</span>
 					<button type="button" autofocus @click="viewer?.close()">Close</button>
 				</div>
 				<div
@@ -294,7 +303,7 @@ onBeforeUnmount(() => {
 					<GalleryImage
 						:key="active.id"
 						:url="source(active, false)"
-						:alt="active.description"
+						:alt="imageDescription(active)"
 						:width="active.width"
 						:height="active.height"
 						immediate

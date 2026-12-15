@@ -94,6 +94,7 @@ function responseFor(url) {
 			return {
 				id: number.toString(16).padStart(24, "0"),
 				description: `Test ${photo ? "photo" : "drawing"} ${number}`,
+				...(number === 1 ? { alt: "Snowy campus path" } : {}),
 				width: number % (photo ? 4 : 2) === 0 ? 2 : 4,
 				height: number % (photo ? 4 : 2) === 0 ? 4 : 2,
 				...(photo && !secondPage && index < 3 ? { favorite: true } : {})
@@ -484,9 +485,10 @@ async function checkScrollingGallery(browser, gallery, width) {
 			assert.ok(Math.abs(portrait - 0.5) < 0.025, `Portrait fit ${portrait}`);
 		}
 		if (photos && width > 760) assert.ok(dimensions.lead > dimensions.favorite && dimensions.favorite > dimensions.regular);
+		assert.equal(await page.$eval(".lead", button => button.getAttribute("aria-label")), "Enlarge: Snowy campus path");
 		await page.click(".lead");
 		await page.waitForSelector("dialog[open]");
-		await page.waitForFunction(expected => document.querySelector("dialog img")?.alt === expected, {}, `Test ${label} 1`);
+		await page.waitForFunction(expected => document.querySelector("dialog img")?.alt === expected, {}, "Snowy campus path");
 		assert.ok(await page.$eval("dialog img", image => !image.src.includes("preview=")));
 		await page.keyboard.press("ArrowRight");
 		await page.waitForFunction(expected => document.querySelector("dialog img")?.alt === expected, {}, `Test ${label} ${photos ? 4 : 2}`);
@@ -497,7 +499,7 @@ async function checkScrollingGallery(browser, gallery, width) {
 		await page.evaluate(() => document.querySelector(".gallery-sentinel")?.scrollIntoView());
 		await page.waitForFunction(count => document.querySelectorAll(".photo-tile").length === count, {}, firstBatch + 4);
 		assert.deepEqual(pages, ["", `?before=${firstBatch.toString(16).padStart(24, "0")}`]);
-		assert.equal(await page.$eval(".lead img", image => image.alt), `Test ${label} 1`);
+		assert.equal(await page.$eval(".lead img", image => image.alt), "Snowy campus path");
 		assert.equal(await page.$(".pagination"), null);
 		await page.$$eval(".photo-tile", tiles => tiles.at(-1).scrollIntoView());
 		await page.waitForFunction(() => Array.from(document.querySelectorAll(".photo-tile img")).at(-1)?.alt);
@@ -548,6 +550,35 @@ async function checkReadingLayout(browser, route) {
 		await page.setViewport({ width: 640, height: 450, deviceScaleFactor: 2 });
 		await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle0" });
 		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${route} fails 200% reflow`);
+	}
+	finally {
+		await page.close();
+	}
+}
+
+async function checkMobileMenu(browser, width) {
+	const page = await browser.newPage();
+	try {
+		await page.setViewport({ width, height: 700 });
+		await page.goto(`${baseUrl}/contact`, { waitUntil: "networkidle0" });
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		assert.equal(await page.evaluate(() => document.activeElement.id), "main-content");
+		await page.focus(".hamburger");
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Escape");
+		assert.ok(await page.evaluate(() => document.activeElement.matches(".hamburger[aria-expanded=false]")));
+		await page.keyboard.press("Enter");
+		await page.focus(".resume-link");
+		await page.keyboard.press("Tab");
+		assert.ok(await page.evaluate(() => document.activeElement.matches(".email-address") && !document.querySelector("#primary-nav").getClientRects().length));
+		await page.focus(".hamburger");
+		await page.keyboard.press("Enter");
+		await page.keyboard.press("Tab");
+		await page.keyboard.press("Enter");
+		await page.waitForFunction(() => location.pathname === "/about" && document.activeElement.id === "main-content");
+		console.log(`Mobile menu focus passed at ${width}px.`);
 	}
 	finally {
 		await page.close();
@@ -622,6 +653,8 @@ try {
 		headless: "new",
 		args: ["--no-sandbox", "--disable-dev-shm-usage"]
 	});
+	await checkMobileMenu(browser, 320);
+	await checkMobileMenu(browser, 390);
 	await checkResumePrint(browser);
 	await checkGalleryPublishing(browser);
 	await checkScrollingGallery(browser, "photos", 1440);

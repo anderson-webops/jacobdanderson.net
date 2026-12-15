@@ -5,6 +5,7 @@ export type Gallery = "photos" | "drawings";
 export interface GalleryItem {
 	id: string;
 	description: string;
+	alt?: string;
 	width: number;
 	height: number;
 	favorite?: true;
@@ -58,6 +59,7 @@ export async function fetchGalleryPage(
 				item &&
 				validId(item.id) &&
 				typeof item.description === "string" &&
+				(item.alt === undefined || (typeof item.alt === "string" && item.alt.trim().length > 0)) &&
 				validSide(item.width) &&
 				validSide(item.height) &&
 				[true, undefined].includes(item.favorite)
